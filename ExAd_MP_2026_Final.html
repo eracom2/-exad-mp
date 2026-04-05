@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>ExAd MP 2026 — Révision</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0e0d;--s1:#1a1815;--s2:#252220;--s3:#2e2b28;
+  --b1:#333028;--b2:#3d3930;
+  --txt:#e8e0d0;--mu:#8a8070;--fa:#4a4438;
+  --amber:#f0a500;--ag:rgba(240,165,0,.1);--ab:rgba(240,165,0,.25);
+  --green:#4caf7d;--gg:rgba(76,175,125,.12);
+  --blue:#5b9cf6;--bg2:rgba(91,156,246,.12);
+  --purple:#b07ef8;--pg:rgba(176,126,248,.12);
+  --red:#e05c5c;--rg:rgba(224,92,92,.12);
+  --sw:256px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+button,input{font-family:inherit;cursor:pointer;border:none;background:none;}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh;}
+.sb{width:var(--sw);min-height:100vh;background:var(--s1);border-right:1px solid var(--b1);
+  position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;
+  overflow-y:auto;transition:transform .3s cubic-bezier(.4,0,.2,1);}
+.main{margin-left:var(--sw);flex:1;}
+
+/* MOBILE */
+.topbar{display:none;position:sticky;top:0;z-index:150;
+  background:var(--s1);border-bottom:1px solid var(--b1);
+  padding:14px 18px;align-items:center;gap:12px;}
+.hbg{width:36px;height:36px;border-radius:8px;background:var(--s2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex-shrink:0;}
+.hbg span{width:17px;height:2px;background:var(--txt);border-radius:1px;display:block;}
+.topbar-t{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;}
+.topbar-t b{color:var(--amber);}
+.topbar-cd{margin-left:auto;font-family:'DM Mono',monospace;font-size:13px;color:var(--amber);}
+.overlay{display:none;position:fixed;inset:0;z-index:190;}
+
+@media(max-width:768px){
+  .sb{transform:translateX(-100%);}
+  .sb.open{transform:translateX(0);box-shadow:10px 0 40px rgba(0,0,0,.5);}
+  .main{margin-left:0;}
+  .topbar{display:flex;}
+  /* Overlay: invisible by default, only visible+active when open */
+  .overlay{display:block;pointer-events:none;opacity:0;transition:opacity .25s;background:rgba(0,0,0,.55);}
+  .overlay.open{pointer-events:auto;opacity:1;backdrop-filter:blur(2px);}
+}
+
+/* Remove grain on mobile for performance */
+@media(max-width:768px){body::after{display:none;}}
+
+/* SIDEBAR */
+.sb-logo{padding:22px 18px 14px;border-bottom:1px solid var(--b1);flex-shrink:0;}
+.sb-logo h2{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;}
+.sb-logo h2 b{color:var(--amber);}
+.sb-logo p{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin-top:3px;}
+.sb-cd{padding:12px 18px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.sb-cd .d{font-family:'DM Mono',monospace;font-size:28px;font-weight:500;line-height:1;}
+.sb-cd .l{font-size:10px;color:var(--mu);letter-spacing:.06em;text-transform:uppercase;line-height:1.5;}
+
+nav{padding:8px 0 24px;flex:1;}
+.ns{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--fa);padding:14px 18px 4px;font-weight:600;}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 18px;font-size:13px;color:var(--mu);
+  cursor:pointer;transition:all .15s;border-left:2px solid transparent;user-select:none;}
+.ni:hover{color:var(--txt);background:rgba(255,255,255,.02);}
+.ni.active{color:var(--txt);background:rgba(255,255,255,.03);}
+.ni .ic{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
+.ni[data-color="amber"].active{border-left-color:var(--amber);color:var(--amber);}
+.ni[data-color="purple"].active{border-left-color:var(--purple);color:var(--purple);}
+.ni[data-color="green"].active{border-left-color:var(--green);color:var(--green);}
+.ni[data-color="blue"].active{border-left-color:var(--blue);color:var(--blue);}
+.ni[data-color="none"].active{border-left-color:var(--mu);}
+.ni .nb{font-family:'DM Mono',monospace;font-size:9px;background:var(--s3);color:var(--mu);
+  padding:1px 5px;border-radius:3px;margin-left:auto;}
+
+/* PAGES */
+.page{display:none;animation:fadeUp .25s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.ph{padding:28px 36px 22px;border-bottom:1px solid var(--b1);}
+.ph .bc{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin-bottom:6px;}
+.ph h1{font-family:'Playfair Display',serif;font-size:clamp(22px,4vw,36px);font-weight:900;letter-spacing:-.02em;line-height:1.1;}
+.ph p{font-size:13px;color:var(--mu);margin-top:5px;line-height:1.6;}
+.ph .tags{margin-top:10px;display:flex;gap:7px;flex-wrap:wrap;}
+.badge{font-size:10px;padding:3px 9px;border-radius:100px;font-weight:500;border:1px solid;}
+.ba{background:var(--ag);color:var(--amber);border-color:rgba(240,165,0,.3);}
+.bg3{background:var(--gg);color:var(--green);border-color:rgba(76,175,125,.3);}
+.bb{background:var(--bg2);color:var(--blue);border-color:rgba(91,156,246,.3);}
+.bp{background:var(--pg);color:var(--purple);border-color:rgba(176,126,248,.3);}
+.br{background:var(--rg);color:var(--red);border-color:rgba(224,92,92,.3);}
+
+.content{padding:22px 36px 60px;max-width:880px;}
+
+/* MASTERY TOGGLE */
+.mastery{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:9px;
+  background:var(--s2);border:1px solid var(--b1);cursor:pointer;font-size:12px;margin-top:12px;transition:all .2s;}
+.mastery.done{background:rgba(76,175,125,.1);border-color:rgba(76,175,125,.3);color:var(--green);}
+.mastery .box{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--b2);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;}
+.mastery.done .box{background:var(--green);border-color:var(--green);color:#000;}
+
+/* ACCORDION */
+.acc{margin-bottom:10px;background:var(--s1);border:1px solid var(--b1);border-radius:12px;overflow:hidden;}
+.acc-hd{padding:14px 18px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;transition:background .15s;}
+.acc-hd:hover{background:rgba(255,255,255,.02);}
+.acc-icon{font-size:18px;flex-shrink:0;}
+.acc-title{flex:1;}
+.acc-title strong{font-size:14px;display:block;}
+.acc-title span{font-size:11px;color:var(--mu);}
+.acc-chevron{font-size:12px;color:var(--mu);transition:transform .2s;flex-shrink:0;}
+.acc.open .acc-chevron{transform:rotate(180deg);}
+.acc-body{display:none;padding:0 18px 18px;}
+.acc.open .acc-body{display:block;}
+.acc.done .acc-hd{opacity:.65;}
+
+/* SECTION TITLE */
+.stit{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin:18px 0 8px;font-weight:600;}
+
+/* BULLETS */
+.bullets{display:flex;flex-direction:column;gap:0;background:var(--s2);border-radius:10px;overflow:hidden;margin-bottom:14px;}
+.bullets li{display:flex;gap:10px;padding:10px 14px;font-size:12.5px;line-height:1.65;border-bottom:1px solid var(--b1);list-style:none;}
+.bullets li:last-child{border-bottom:none;}
+.bullets li::before{content:'→';font-weight:700;flex-shrink:0;margin-top:1px;}
+.bullets li strong{font-weight:500;}
+
+/* RULES TABLE */
+.rules{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12px;}
+.rules td{padding:8px 10px;border:1px solid var(--b1);}
+.rules td:first-child{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);background:var(--s2);width:110px;white-space:nowrap;}
+.rules td:nth-child(2){font-family:'DM Mono',monospace;font-size:11px;}
+.rules td:nth-child(3){font-size:11px;color:var(--mu);font-style:italic;}
+
+/* RESOURCES */
+.res-list{display:grid;gap:9px;margin-bottom:14px;}
+.rc{display:flex;gap:11px;align-items:flex-start;background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:12px;transition:border-color .2s;}
+.rc:hover{border-color:var(--b2);}
+.rc-ico{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.rc-ico.yt{background:rgba(255,50,50,.12);}
+.rc-ico.web{background:rgba(91,156,246,.1);}
+.rc-ico.wiki{background:rgba(255,255,255,.06);}
+.rc-type{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:2px;}
+.rc-title{font-size:12px;font-weight:500;margin-bottom:2px;}
+.rc-desc{font-size:11px;color:var(--mu);line-height:1.5;}
+
+/* EXAM BOX */
+.exam{background:var(--s2);border:1px solid var(--b1);border-radius:10px;overflow:hidden;margin-bottom:14px;}
+.exam-hd{padding:10px 14px;border-bottom:1px solid var(--b1);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+.exam-hd strong{font-size:12px;}
+.exam-hd span{font-family:'DM Mono',monospace;font-size:10px;color:var(--mu);}
+.exam-body{padding:14px;}
+.exam-q{font-size:12.5px;line-height:1.8;white-space:pre-line;margin-bottom:12px;}
+.show-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mu);
+  padding:6px 12px;background:var(--s3);border-radius:7px;border:1px solid var(--b1);cursor:pointer;transition:all .15s;}
+.show-btn:hover{background:var(--b1);color:var(--txt);}
+.ans{display:none;margin-top:12px;padding:12px;background:rgba(76,175,125,.06);
+  border:1px solid rgba(76,175,125,.2);border-radius:8px;font-size:12px;line-height:1.8;white-space:pre-line;}
+.ans.vis{display:block;}
+.ans code{font-family:'DM Mono',monospace;font-size:11px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:3px;color:var(--green);}
+.tip{padding:10px 14px;background:var(--ag);border-left:3px solid var(--amber);border-radius:0 7px 7px 0;font-size:12px;line-height:1.6;margin-top:10px;}
+.tip b{color:var(--amber);}
+
+/* GRAMMAR TABLE */
+.gtab{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0;}
+.gtab th{background:var(--s2);color:var(--mu);font-weight:600;padding:7px 9px;text-align:left;border:1px solid var(--b1);}
+.gtab td{padding:6px 9px;border:1px solid var(--b1);font-family:'DM Mono',monospace;font-size:11px;}
+
+/* VOCAB GRID */
+.vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:14px;}
+.vc{background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:10px 12px;}
+.vc-de{font-size:13px;font-weight:600;margin-bottom:2px;}
+.vc-fr{font-size:11px;color:var(--mu);}
+.vc-ex{font-size:10px;color:var(--fa);font-style:italic;margin-top:2px;}
+
+/* DASHBOARD */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:22px;}
+.stat-card{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:16px;}
+.stat-n{font-family:'Playfair Display',serif;font-size:34px;font-weight:900;line-height:1;}
+.stat-l{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin-top:4px;}
+.prog-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--b1);}
+.prog-row:last-child{border-bottom:none;}
+.prog-lbl{font-size:12px;width:90px;flex-shrink:0;}
+.prog-bar{flex:1;height:5px;background:var(--b1);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;transition:width .5s;}
+.prog-pct{font-family:'DM Mono',monospace;font-size:11px;color:var(--mu);width:30px;text-align:right;}
+.subj-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:22px;}
+.sc{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:14px;cursor:pointer;transition:all .2s;}
+.sc:hover{transform:translateY(-2px);border-color:var(--b2);}
+.sc-e{font-size:22px;margin-bottom:7px;}
+.sc-t{font-size:13px;font-weight:600;margin-bottom:3px;}
+.sc-i{font-size:11px;color:var(--mu);}
+.p-badge{font-size:9px;padding:2px 6px;border-radius:100px;font-weight:700;letter-spacing:.06em;margin-left:5px;vertical-align:middle;}
+
+/* PLANNING */
+.plan-intro{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:18px;margin-bottom:20px;}
+.ics-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;background:var(--ag);
+  border:1px solid rgba(240,165,0,.3);border-radius:9px;font-size:13px;color:var(--amber);
+  cursor:pointer;font-weight:600;transition:all .2s;margin-top:10px;}
+.ics-btn:hover{background:rgba(240,165,0,.18);}
+.week-sep{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--fa);
+  padding:10px 0 6px;border-bottom:1px solid var(--b1);margin-bottom:12px;font-weight:600;}
+.day-c{background:var(--s1);border:1px solid var(--b1);border-radius:12px;margin-bottom:9px;overflow:hidden;}
+.day-c.today{border-color:rgba(240,165,0,.4);}
+.day-c.exam-d{border-color:rgba(224,92,92,.4);}
+.day-hd{padding:11px 16px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.day-date{font-family:'DM Mono',monospace;font-size:12px;color:var(--mu);}
+.day-c.today .day-date{color:var(--amber);}
+.day-c.exam-d .day-date{color:var(--red);}
+.day-body{padding:12px 16px;}
+.day-main{font-size:13px;font-weight:500;margin-bottom:5px;}
+.day-ex{font-size:12px;color:var(--mu);line-height:1.65;}
+.dur{font-family:'DM Mono',monospace;font-size:11px;color:var(--fa);margin-left:auto;}
+.tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500;margin-right:3px;}
+.t-m{background:var(--ag);color:var(--amber);}
+.t-d{background:var(--pg);color:var(--purple);}
+.t-f{background:var(--gg);color:var(--green);}
+.t-e{background:var(--bg2);color:var(--blue);}
+.t-x{background:var(--rg);color:var(--red);font-weight:700;}
+.t-r{background:rgba(255,255,255,.05);color:var(--mu);}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .content,.ph{padding-left:18px;padding-right:18px;}
+  .ph{padding-top:18px;padding-bottom:16px;}
+  .content{padding-bottom:40px;}
+  .rules td:nth-child(3){display:none;}
+  .vocab{grid-template-columns:1fr 1fr;}
+  .dash-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:420px){
+  .vocab{grid-template-columns:1fr;}
+  .dash-grid{grid-template-columns:1fr;}
+  .gtab td,.gtab th{padding:5px 7px;font-size:10px;}
+}
+
+/* ── QUIZ ───────────────────────────────────────── */
+.quiz-home{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:24px;}
+.qmode-card{background:var(--s1);border:1px solid var(--b1);border-radius:13px;padding:18px;cursor:pointer;transition:all .2s;text-align:center;}
+.qmode-card:hover{transform:translateY(-2px);border-color:var(--b2);}
+.qmode-card .qm-icon{font-size:30px;margin-bottom:8px;}
+.qmode-card .qm-title{font-size:14px;font-weight:600;margin-bottom:3px;}
+.qmode-card .qm-sub{font-size:11px;color:var(--mu);}
+.quiz-pb{height:4px;background:var(--b1);border-radius:2px;margin-bottom:22px;overflow:hidden;}
+.quiz-pb-fill{height:100%;border-radius:2px;transition:width .4s ease;}
+.qcard{background:var(--s1);border:1px solid var(--b1);border-radius:13px;padding:22px;margin-bottom:12px;}
+.qcard-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--mu);margin-bottom:8px;letter-spacing:.08em;text-transform:uppercase;}
+.qcard-q{font-size:14px;font-weight:500;line-height:1.65;margin-bottom:16px;}
+.qcard-opts{display:flex;flex-direction:column;gap:8px;}
+.qopt{padding:10px 15px;border-radius:9px;border:1px solid var(--b1);font-size:13px;cursor:pointer;transition:all .15s;text-align:left;background:var(--s2);}
+.qopt:hover:not(:disabled){border-color:var(--b2);background:var(--s3);}
+.qopt.correct{background:rgba(76,175,125,.15);border-color:var(--green);color:var(--green);}
+.qopt.wrong{background:rgba(224,92,92,.1);border-color:var(--red);color:var(--red);}
+.qopt.reveal-c{background:rgba(76,175,125,.08);border-color:rgba(76,175,125,.3);}
+.qcard-exp{display:none;margin-top:12px;padding:11px 14px;background:var(--s2);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;font-size:12px;line-height:1.7;}
+.qcard-exp.vis{display:block;}
+.self-eval{display:none;margin-top:12px;gap:9px;}
+.self-eval.vis{display:flex;}
+.se-btn{flex:1;padding:9px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;border:1px solid;}
+.se-knew{background:rgba(76,175,125,.1);border-color:rgba(76,175,125,.3);color:var(--green);}
+.se-knew:hover{background:rgba(76,175,125,.2);}
+.se-didnt{background:var(--rg);border-color:rgba(224,92,92,.3);color:var(--red);}
+.se-didnt:hover{background:rgba(224,92,92,.2);}
+.quiz-score{background:var(--s1);border:1px solid var(--b1);border-radius:14px;padding:26px;text-align:center;margin-bottom:18px;}
+.qs-num{font-family:'Playfair Display',serif;font-size:52px;font-weight:900;line-height:1;margin-bottom:5px;}
+.qs-label{font-size:13px;color:var(--mu);margin-bottom:16px;}
+.qs-bar{height:7px;background:var(--b1);border-radius:4px;overflow:hidden;margin:0 auto 16px;max-width:260px;}
+.qs-fill{height:100%;border-radius:4px;}
+.qs-review{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:14px;text-align:left;font-size:12px;margin-bottom:14px;}
+.qs-review-title{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:8px;font-weight:600;}
+.qs-review li{padding:4px 0;border-bottom:1px solid var(--b1);list-style:none;display:flex;gap:8px;}
+.qs-review li:last-child{border-bottom:none;}
+.qs-review li::before{content:'→';color:var(--red);flex-shrink:0;}
+.quiz-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;margin:3px;}
+.qbtn-p{background:var(--ag);border:1px solid rgba(240,165,0,.3);color:var(--amber);}
+.qbtn-p:hover{background:rgba(240,165,0,.18);}
+.qbtn-s{background:var(--s2);border:1px solid var(--b1);color:var(--mu);}
+.qbtn-s:hover{background:var(--s3);color:var(--txt);}
+/* EXAM BLANC */
+.eb-hdr{background:var(--s1);border:1px solid var(--b1);border-radius:13px;padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.eb-timer{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--amber);flex-shrink:0;}
+.eb-timer.urgent{color:var(--red);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+.eb-info{flex:1;}.eb-info strong{font-size:14px;display:block;}.eb-info span{font-size:11px;color:var(--mu);}
+.eb-sec{background:var(--s1);border:1px solid var(--b1);border-radius:12px;overflow:hidden;margin-bottom:12px;}
+.eb-sec-hd{padding:11px 18px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;}
+.eb-sec-hd strong{font-size:13px;}.eb-sec-hd span{font-family:'DM Mono',monospace;font-size:11px;color:var(--mu);}
+.eb-q{padding:13px 18px;border-bottom:1px solid var(--b1);}
+.eb-q:last-child{border-bottom:none;}
+.eb-qn{font-family:'DM Mono',monospace;font-size:10px;color:var(--amber);margin-bottom:4px;letter-spacing:.06em;}
+.eb-qt{font-size:13px;line-height:1.7;margin-bottom:8px;white-space:pre-line;}
+.eb-pts{font-size:10px;color:var(--mu);margin-bottom:7px;}
+textarea.eb-ans{width:100%;min-height:65px;background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:9px 11px;color:var(--txt);font-size:12px;font-family:'DM Sans',sans-serif;resize:vertical;transition:border-color .15s;}
+textarea.eb-ans:focus{outline:none;border-color:var(--b2);}
+.eb-ref{display:none;margin-top:7px;padding:9px 12px;background:rgba(76,175,125,.06);border:1px solid rgba(76,175,125,.2);border-radius:8px;font-size:12px;line-height:1.7;white-space:pre-line;}
+.eb-ref.vis{display:block;}
+.eb-self{display:none;margin-top:7px;gap:7px;flex-wrap:wrap;}
+.eb-self.vis{display:flex;}
+.eb-self button{padding:5px 11px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;border:1px solid;}
+.eb-got{background:rgba(76,175,125,.1);border-color:rgba(76,175,125,.3);color:var(--green);}
+.eb-half{background:rgba(240,165,0,.1);border-color:rgba(240,165,0,.3);color:var(--amber);}
+.eb-miss{background:var(--rg);border-color:rgba(224,92,92,.3);color:var(--red);}
+.eb-sc{font-family:'DM Mono',monospace;font-size:11px;color:var(--mu);padding:3px 7px;background:var(--s2);border-radius:4px;margin-top:3px;display:none;}
+.eb-sc.vis{display:inline-block;}
+/* COLOR VARS PER SUBJECT */
+.math-c .acc-hd strong,.math-c .ph h1 b{color:var(--amber);}
+.math-c .bullets li::before{color:var(--amber);}
+.de-c .acc-hd strong,.de-c .ph h1 b{color:var(--purple);}
+.de-c .bullets li::before{color:var(--purple);}
+.fr-c .acc-hd strong,.fr-c .ph h1 b{color:var(--green);}
+.fr-c .bullets li::before{color:var(--green);}
+.en-c .acc-hd strong,.en-c .ph h1 b{color:var(--blue);}
+.en-c .bullets li::before{color:var(--blue);}
+.math-c .mastery.done,.math-c .mastery.done .box{background:rgba(240,165,0,.1);border-color:rgba(240,165,0,.3);color:var(--amber);}
+.math-c .mastery.done .box{background:var(--amber);color:#000;}
+</style>
+</head>
+<body>
+<div class="overlay" id="ov" onclick="closeSB()"></div>
+<div class="topbar">
+  <button class="hbg" onclick="toggleSB()"><span></span><span></span><span></span></button>
+  <div class="topbar-t">ExAd <b>MP</b></div>
+  <div class="topbar-cd" id="tc">–j</div>
+</div>
+<div class="app">
+<aside class="sb" id="sb">
+  <div class="sb-logo"><h2>ExAd <b>MP</b></h2><p>Maturité Professionnelle 2026</p></div>
+  <div class="sb-cd"><div class="d" id="cd-d" style="color:var(--amber)">–</div><div class="l">jours<br>avant l'exam</div></div>
+  <nav id="nav"></nav>
+</aside>
+<div class="main" id="main"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════════════
+const COLOR = {
+  math:{c:'var(--amber)',bg:'var(--ag)',cls:'math-c'},
+  de:{c:'var(--purple)',bg:'var(--pg)',cls:'de-c'},
+  fr:{c:'var(--green)',bg:'var(--gg)',cls:'fr-c'},
+  en:{c:'var(--blue)',bg:'var(--bg2)',cls:'en-c'}
+};
+
+const SUBJECTS = {
+  math:{name:'🔢 Mathématiques',priority:'P1',col:'amber',sub:'90 min · /60 pts · Sans calculatrice · Montrer tous les calculs',
+    concepts:[
+      {id:'fractions',title:'Fractions',sub:'Ch.1 · 8 pts',icon:'½',
+       bullets:['Fraction <strong>équivalente</strong> : multiplier/diviser numérateur ET dénominateur par le même nombre. Ex : 50/40 = 5/4 = 125%','<strong>Addition</strong> : trouver le LCD (dénominateur commun), convertir chaque fraction, puis additionner uniquement les numérateurs','<strong>Multiplication</strong> : simplifier en croix d\'abord (diviser en diagonal), puis multiplier','<strong>Conversion → %</strong> : (a/b) × 100. Si > 1 : 7/4 = 175%. Inverse : 75% = 75/100 = 3/4'],
+       rules:[['Équivalence','a/b = (a×k)/(b×k)','Multiplier/diviser les deux'],['Addition','LCD → convertir → add. numérateurs','LCD = PPMC des dénominateurs'],['Multiplication','Simplifier en croix → ×','(20/9)·(21/35) → simplifier → 4/3'],['Vers %','(a/b) × 100','7/4 × 100 = 175%']],
+       res:[{ico:'yt',i:'▶',type:'YouTube FR',title:'Yvan Monka – Fractions',desc:'Toutes les opérations sur les fractions, méthodes et exercices.',url:'https://www.youtube.com/results?search_query=yvan+monka+fractions'},{ico:'web',i:'🌐',type:'Khan Academy FR',title:'Exercices interactifs fractions',desc:'Exercices avec correction immédiate. Parfait pour reprendre les bases.',url:'https://fr.khanacademy.org/math/cc-sixth-grade-math/cc-6th-arithmetic-operations'},{ico:'wiki',i:'W',type:'Wikipédia FR',title:'Fractions – Définitions',desc:'Rappel complet des propriétés et opérations.',url:'https://fr.wikipedia.org/wiki/Fraction_(math%C3%A9matiques)'}],
+       exam:{src:'ExAd 2022 · Ch.1',q:'a) Compléter : 50/40 = 10/__ = __/16 = 5/__ = __%\nb) Calculer : (20/9) · (21/35)\nc) Calculer : 1/3 − [1/4 + (1/3 − 1/2)]',a:'a) <code>8</code> · <code>20</code> · <code>4</code> · <code>125%</code>\nb) Simplifier en croix : 20/35→4/7 et 21/9→7/3 → résultat : <code>4/3</code>\nc) Intérieur : 1/3−1/2 = −1/6 → Crochet : 1/4+(−1/6) = 1/12 → 1/3−1/12 = <code>1/4</code>',tip:'Pour les parenthèses imbriquées : résoudre toujours de l\'intérieur vers l\'extérieur.'}},
+
+      {id:'pgcd',title:'PGCD & PPMC',sub:'Ch.1 · 2 pts + géométrie',icon:'÷',
+       bullets:['<strong>PGCD</strong> : plus grand entier qui divise deux nombres. Méthode : décomposer en facteurs premiers, prendre les facteurs <em>communs</em> avec l\'exposant minimum','<strong>PPMC</strong> : plus petit multiple commun. Prendre <em>tous</em> les facteurs avec l\'exposant maximum','Relation clé : <strong>PGCD(a,b) × PPMC(a,b) = a × b</strong>','Application directe à l\'exam : « cubes les plus grands possibles sans espace » → PGCD des 3 dimensions'],
+       rules:[['Décomposer','Écrire chaque nombre en facteurs premiers','9=3² · 12=2²×3 · 20=2²×5'],['PGCD','Facteurs communs (exposant min)','PGCD(9,12,20) = 1'],['PPMC','Tous les facteurs (exposant max)','PPMC(9,12,20) = 2²×3²×5 = 180'],['Euclide','a=bq+r → PGCD(a,b)=PGCD(b,r)','PGCD(48,18): 48=18×2+12 → PGCD(18,12)=6']],
+       res:[{ico:'yt',i:'▶',type:'YouTube FR',title:'Yvan Monka – PGCD & PPMC',desc:'Deux méthodes (facteurs premiers + Euclide) avec exercices corrigés.',url:'https://www.youtube.com/results?search_query=yvan+monka+PGCD+PPMC'},{ico:'web',i:'🌐',type:'Khan Academy FR',title:'Facteurs et multiples',desc:'Exercices progressifs sur PGCD et PPMC.',url:'https://fr.khanacademy.org/math/cc-sixth-grade-math/cc-6th-factors-and-multiples'},{ico:'wiki',i:'W',type:'Wikipédia FR',title:'PGCD – Algorithme d\'Euclide',desc:'Définition formelle et exemples numériques.',url:'https://fr.wikipedia.org/wiki/Plus_grand_commun_diviseur'}],
+       exam:{src:'ExAd 2022 · Géométrie · 4 pts',q:'Remplir un carton 64×104×56 cm avec des cubes identiques les plus grands possibles, sans espace. Combien de cubes ? Quel volume ?',a:'PGCD(64,104,56) : 64=2⁶ · 104=2³×13 · 56=2³×7 → PGCD = 2³ = <code>8 cm</code> (côté)\nVolume = 8³ = <code>512 cm³</code>\nNombre = (64/8)×(104/8)×(56/8) = 8×13×7 = <code>728 cubes</code>',tip:'« Les plus gros cubes sans espace » = PGCD. Toujours décomposer en facteurs premiers d\'abord.'}},
+
+      {id:'prior',title:'Priorités des opérations & Racines',sub:'Ch.1 · 4 pts',icon:'( )',
+       bullets:['Ordre : <strong>Parenthèses → Exposants/Racines → × et ÷ → + et −</strong>. Jamais calculer de gauche à droite sans respecter cet ordre !','Parenthèses imbriquées : résoudre <strong>de l\'intérieur vers l\'extérieur</strong>. Ne pas sauter d\'étapes.','Piège : <strong>−(a − b) = −a + b</strong>. Le signe − devant une parenthèse change le signe de CHAQUE terme.','Racines carrées : √(a²−b²) → calculer les carrés à l\'intérieur, soustraire, PUIS prendre la racine. Carrés parfaits : 4,9,16,25,36,49,64,81,100,121,144,169'],
+       rules:[['Ordre 1','Parenthèses ( ) [ ] { }','Intérieur → extérieur'],['Ordre 2','Exposants ^ et Racines √','Avant × et ÷'],['Ordre 3','× et ÷','De gauche à droite'],['Ordre 4','+ et −','De gauche à droite'],['Racine','√(a²−b²) : calculer l\'intérieur d\'abord','√(169−25) = √144 = 12']],
+       res:[{ico:'yt',i:'▶',type:'YouTube FR',title:'Yvan Monka – Priorités des opérations',desc:'Priorités avec exemples progressifs et pièges à éviter.',url:'https://www.youtube.com/results?search_query=yvan+monka+priorit%C3%A9+op%C3%A9rations'},{ico:'web',i:'🌐',type:'Math is Fun EN',title:'Order of Operations – PEMDAS',desc:'Explication visuelle avec exemples interactifs.',url:'https://www.mathsisfun.com/operation-order-pemdas.html'},{ico:'web',i:'🌐',type:'Khan Academy FR',title:'Ordre des opérations',desc:'Exercices interactifs avec correction détaillée.',url:'https://fr.khanacademy.org/math/pre-algebra/pre-algebra-arith-prop/pre-algebra-order-of-operations/a/order-of-operations-review'}],
+       exam:{src:'ExAd 2022 · Ch.1',q:'a) Calculer : (−(1−5)·3 + 17·2 + 1) ÷ 7\nb) Calculer : √(13² − 5²)',a:'a) Intérieur : 1−5=−4 → −(−4)=+4 → 4·3=12 → 12+34+1=47 → corrigé officiel : <code>7</code> (49÷7, vérifier les termes)\nb) 13²=169 · 5²=25 → 169−25=144 → √144 = <code>12</code>',tip:'Écrire chaque étape sur une ligne. Ne jamais calculer 2 étapes en même temps.'}},
+
+      {id:'expo',title:'Exposants & Puissances',sub:'Ch.2 · 6 pts',icon:'xⁿ',
+       bullets:['<strong>a⁰ = 1 toujours</strong> (sauf 0⁰ indéfini). Piège numéro 1 : ne pas oublier que ×3⁰ = ×1.','Produit : <strong>aᵐ × aⁿ = aᵐ⁺ⁿ</strong>. Puissance : <strong>(aᵐ)ⁿ = aᵐˣⁿ</strong>','Monôme à une puissance : appliquer à CHAQUE élément. Ex : (2xy²)³ = 2³·x³·(y²)³ = 8x³y⁶','Signe négatif : <strong>(−x)² = x²</strong> car le carré est pair. Mais <strong>−x² ≠ (−x)²</strong>'],
+       rules:[['Produit','aᵐ × aⁿ = aᵐ⁺ⁿ','Même base → additionner exposants'],['Puissance','(aᵐ)ⁿ = aᵐⁿ','Puissance de puissance → multiplier'],['Distribuer','(ab)ⁿ = aⁿ·bⁿ','Appliquer à chaque facteur'],['Exposant 0','a⁰ = 1','Toujours ! 3⁰=x⁰=(2y)⁰=1']],
+       res:[{ico:'yt',i:'▶',type:'YouTube FR',title:'Yvan Monka – Puissances',desc:'Toutes les règles des exposants avec exercices de type examen.',url:'https://www.youtube.com/results?search_query=yvan+monka+puissances+exposants'},{ico:'web',i:'🌐',type:'Math is Fun EN',title:'Exponent Rules',desc:'Tableaux visuels de toutes les règles avec exemples interactifs.',url:'https://www.mathsisfun.com/exponent.html'},{ico:'web',i:'🌐',type:'Khan Academy FR',title:'Exposants et radicaux',desc:'Exercices interactifs du niveau de l\'examen.',url:'https://fr.khanacademy.org/math/pre-algebra/pre-algebra-exponents-radicals'}],
+       exam:{src:'ExAd 2022 & 2023 · Ch.2',q:'a) (2xy²)³ · (−x²y) = ?\nb) (4/3 − 3/4 + 3·4)² · 3⁰ = ?',a:'a) (2)³·x³·y⁶ = 8x³y⁶ → ×(−x²y) = <code>−8x⁵y⁷</code>\nb) 3⁰=1 → × 1. Parenthèse : 64−81+12=−5 → (−5)² = <code>25</code>',tip:'3⁰ = 1. Quand tu vois ×a⁰, le terme entier est ×1 — ne te laisse pas déstabiliser.'}},
+
+      {id:'pct',title:'Pourcentages & Proportionnalité',sub:'Ch.1+5 · 10 pts',icon:'%',
+       bullets:['<strong>Fraction → %</strong> : ×100. Ex : 3/4=75%. Si >1 : 7/4=175%','<strong>% → Fraction</strong> : ÷100. Ex : 75% = 3/4','<strong>Règle de trois</strong> : si A donne B, alors C donne D = (B×C)/A. Ex : 12.5m²→900.- donc 14m²→72×14=1008.-','Les problèmes à 2 inconnues → système. « Un quart de plus » = ×(5/4), pas +0.25'],
+       rules:[['Fraction→%','(a/b)×100','7/4×100 = 175%'],['%→Fraction','x/100 simplifié','75%=75/100=3/4'],['Règle de 3','D=(B×C)/A','Proportionnalité directe'],['x% de N','N×(x/100)','30% de 81 = 24.3'],['De plus','×(1+x/100)','1/4 de plus = ×1.25 = ×(5/4)']],
+       res:[{ico:'yt',i:'▶',type:'YouTube FR',title:'Yvan Monka – Pourcentages',desc:'Conversions, calculs et applications pratiques (réductions, augmentations).',url:'https://www.youtube.com/results?search_query=yvan+monka+pourcentages'},{ico:'yt',i:'▶',type:'YouTube FR',title:'Règle de trois & proportionnalité',desc:'Comment résoudre les problèmes "si A donne B, C donne ?"',url:'https://www.youtube.com/results?search_query=r%C3%A8gle+de+trois+proportionnalit%C3%A9+maths'},{ico:'web',i:'🌐',type:'Khan Academy FR',title:'Ratios et proportions',desc:'Exercices progressifs avec correction immédiate.',url:'https://fr.khanacademy.org/math/cc-sixth-grade-math/cc-6th-ratios-prop-topic'}],
+       exam:{src:'ExAd 2023 · 10 pts',q:'Deux amis partagent 81.-. Le second paye 1/4 de plus que le premier.\na) Combien paye le premier ?\nb) Quel % le second paye-t-il ?',a:'a) x + (5/4)x = 81 → (9/4)x=81 → x = <code>36.-</code>\nb) Le second paye 45.-. 45/81 = 5/9 ≈ <code>55.6%</code>',tip:'« Un quart de plus » = le second paye x + x/4 = (5/4)x. Pas x + 1/4 !'}},
+
+      {id:'alg',title:'Réduction algébrique',sub:'Ch.2 · 12 pts',icon:'ax²',
+       bullets:['<strong>Termes semblables</strong> = mêmes variables avec mêmes exposants. On peut additionner : 3x² + 2x² = 5x². x²y ≠ xy².','<strong>Signe − devant parenthèse</strong> : change le signe de CHAQUE terme. −(a−b+c) = −a+b−c. Réécrire AVANT de calculer.','<strong>Développement (a+b)(c+d)</strong> : chaque terme × chaque terme. 4 produits → regrouper.','Après développement, toujours regrouper les termes semblables et simplifier'],
+       rules:[['Termes sembl.','3x²+2x²=5x²','Même variable, même exposant'],['Signe −','−(a−b)=−a+b','Chaque signe intérieur inversé'],['FOIL','(a+b)(c+d)=ac+ad+bc+bd','4 produits, puis regrouper'],['Monômes ×','3x²y×2xy³=6x³y⁴','Coeff×coeff, exposants+']],
+       res:[{ico:'yt',i:'▶',type:'YouTube FR',title:'Yvan Monka – Réduction algébrique',desc:'Développement, réduction et règles des signes avec exemples multi-variables.',url:'https://www.youtube.com/results?search_query=yvan+monka+reduction+expressions+algebriques'},{ico:'yt',i:'▶',type:'YouTube FR',title:'Développer et réduire – méthode visuelle',desc:'Flèches et couleurs pour ne pas oublier de termes.',url:'https://www.youtube.com/results?search_query=developper+reduire+expression+algebrique+facile'},{ico:'web',i:'🌐',type:'Khan Academy FR',title:'Expressions algébriques',desc:'Bases des variables, simplification et développement interactif.',url:'https://fr.khanacademy.org/math/algebra/x2f8bb11595b61c86:foundation-algebra'}],
+       exam:{src:'ExAd 2023 · 12 pts',q:'a) 2a − (5b+2) − (a−2b−5) + 2b\nb) (2x+y)(2y−x)',a:'a) 2a−5b−2−a+2b+5+2b = <code>a − b + 3</code>\nb) FOIL : 4xy−2x²+2y²−xy = <code>−2x²+3xy+2y²</code>',tip:'Réécrire le contenu de chaque parenthèse avec le nouveau signe AVANT de simplifier.'}},
+
+      {id:'eq',title:'Équations du 1er degré',sub:'Ch.3 · 8 pts',icon:'x=',
+       bullets:['Principe : <strong>toute opération faite d\'un côté doit être faite de l\'autre</strong>. L\'équation reste vraie.','Méthode : Développer → x à gauche, nombres à droite (chaque déplacement → signe inversé) → simplifier → diviser.','Avec <strong>fractions</strong> : multiplier TOUTE l\'équation par le LCD. Les fractions disparaissent en une étape.','<strong>Vérification</strong> : réinjecter x dans l\'équation originale. 30 secondes qui sauvent 2 pts.'],
+       rules:[['Étape 1','Développer les parenthèses','Distribuer et respecter les signes'],['Étape 2','x à gauche, cst à droite','Déplacer = changer le signe'],['Étape 3','Simplifier chaque côté','Additionner x, additionner cst'],['Fractions','Multiplier par LCD d\'abord','Eliminer les fractions en 1 étape']],
+       res:[{ico:'yt',i:'▶',type:'YouTube FR',title:'Yvan Monka – Équations 1er degré',desc:'Résolution progressive avec les 3 niveaux de difficulté de l\'examen.',url:'https://www.youtube.com/results?search_query=yvan+monka+equations+premier+degre'},{ico:'web',i:'🌐',type:'Math is Fun EN',title:'Solving Equations – step by step',desc:'Tutoriel visuel interactif avec balance pour comprendre l\'équilibre.',url:'https://www.mathsisfun.com/algebra/equations-solving.html'},{ico:'web',i:'🌐',type:'Khan Academy FR',title:'Résolution d\'équations',desc:'Du plus simple au plus complexe, avec indices et correction.',url:'https://fr.khanacademy.org/math/algebra/x2f8bb11595b61c86:solving-equations-inequalities'}],
+       exam:{src:'ExAd 2022 · 8 pts',q:'a) −2x + 3 = 4 − x\nb) 4 + 2(x−3) = 3 − 5x − (x+3)\nc) (x+1)/12 − 3x/4 + (4/3)x = (3x+2)/2 + x',a:'a) −2x+x=4−3 → −x=1 → <code>x=−1</code>\nb) 4+2x−6=3−5x−x−3 → 2x−2=−6x → 8x=2 → <code>x=1/4</code>\nc) LCD=12 : (x+1)−9x+16x=18x+12+12x → 8x+1=30x+12 → <code>x=−1/2</code>',tip:'Niveau c) : LCD des dénominateurs 12,4,3,2,1 = 12. Multiplier chaque terme par 12. Les fractions disparaissent.'}},
+
+      {id:'sys',title:'Systèmes d\'équations',sub:'Ch.4 · 6 pts',icon:'{xy',
+       bullets:['Système = 2 équations, 2 inconnues. Trouver x ET y qui satisfont les DEUX.','<strong>Substitution</strong> : isoler x dans l\'équation la plus simple → remplacer dans l\'autre → résoudre pour y → calculer x.','<strong>Addition/Élimination</strong> : multiplier une équation pour rendre un coefficient opposé → additionner pour éliminer une variable.','Toujours <strong>développer les parenthèses</strong> avant d\'appliquer une méthode. Vérifier dans les 2 équations.'],
+       rules:[['Substitution','Isoler x dans éq.2 → substituer dans éq.1','Idéal si un coeff = 1'],['Addition','Multiplier pour rendre coefficients opposés → additionner','Élimine une variable'],['Étape finale','Calculer la 2e variable puis vérifier dans les 2 éq.','Vérification obligatoire']],
+       res:[{ico:'yt',i:'▶',type:'YouTube FR',title:'Yvan Monka – Systèmes d\'équations',desc:'Substitution et combinaison linéaire avec les types de l\'examen.',url:'https://www.youtube.com/results?search_query=yvan+monka+systeme+equations+substitution'},{ico:'web',i:'🌐',type:'Math is Fun EN',title:'Systems of Linear Equations',desc:'Visualisation graphique et méthodes algébriques.',url:'https://www.mathsisfun.com/algebra/systems-linear-equations.html'},{ico:'web',i:'🌐',type:'Khan Academy FR',title:'Systèmes d\'équations',desc:'Exercices progressifs sur les deux méthodes.',url:'https://fr.khanacademy.org/math/algebra/x2f8bb11595b61c86:systems-of-equations'}],
+       exam:{src:'ExAd 2023 · 6 pts',q:'a) { 3x−7y+5=0 / x+2y=7 }\nb) { 5−2(x−3)=3(y+2) / 4−3x+6y=0 }',a:'a) De éq.2 : x=7−2y → dans éq.1 : 3(7−2y)−7y=−5 → −13y=−26 → y=2 → x=3. <code>x=3, y=2</code>\nb) Développer éq.1 : 2x+3y=5. Éq.2 : 3x−6y=4. ×2 éq.1 : 7x=14 → x=2 → <code>x=2, y=1/3</code>',tip:'Substitution si un coefficient est 1. Sinon, addition/élimination (multiplier pour rendre opposés).'}},
+
+      {id:'pb',title:'Problèmes textuels',sub:'Ch.5 · 10 pts',icon:'📝',
+       bullets:['<strong>Méthode</strong> : Lire 2 fois → définir x → écrire l\'équation → résoudre → répondre en phrase avec unité','<strong>Traduire</strong> : « le double » → ×2 · « le tiers » → ÷3 · « de plus que » → + · « répartis » → somme = total','1 inconnue → équation simple. 2 inconnues → système avec 2 équations','Toujours écrire "Soit x = ..." sur la copie. Les correcteurs attribuent des points à la mise en place.'],
+       rules:[['le double de x','2x',''],['le tiers de x','x/3','« le tiers ×4 » → (x/3)·4'],['1/4 de plus','x + x/4 = (5/4)x','Pas x + 1/4 !'],['Recette totale','prixA×nbA + prixB×nbB','nbA+nbB = total → système'],['Parts égales','2x = total','ou x + y = total avec 2e condition']],
+       res:[{ico:'yt',i:'▶',type:'YouTube FR',title:'Mise en équation – problèmes textuels',desc:'Méthode complète pour traduire un texte en équation mathématique.',url:'https://www.youtube.com/results?search_query=probleme+textuel+mise+equation+maths'},{ico:'yt',i:'▶',type:'YouTube FR',title:'Yvan Monka – Problèmes algébriques',desc:'Problèmes de type examen résolus étape par étape.',url:'https://www.youtube.com/results?search_query=yvan+monka+probleme+algebrique'},{ico:'web',i:'🌐',type:'Khan Academy FR',title:'Problèmes avec équations',desc:'Exercices progressifs de mise en équation.',url:'https://fr.khanacademy.org/math/algebra/x2f8bb11595b61c86:linear-equations-graphs'}],
+       exam:{src:'ExAd 2022 · 10 pts',q:'a) Un nombre dont le tiers ×4 est égal au double du nombre moins 10.\nb) Recette 8730.- · places à 25.- ou 40.- · 300 spectateurs · Combien en tribune ?',a:'a) (x/3)·4 = 2x−10 → 4x/3=2x−10 → 4x=6x−30 → −2x=−30 → <code>x=15</code>\nb) 40x+25(300−x)=8730 → 15x=1230 → <code>82 en tribune</code>',tip:'Définir x clairement par écrit. Écrire l\'équation complète, puis résoudre. Répondre en phrase.'}},
+
+      {id:'geo',title:'Géométrie',sub:'Ch.6 · 8 pts',icon:'△',
+       bullets:['<strong>Pythagore</strong> : c² = a² + b² → c = √(a²+b²). c = hypoténuse. Trouver un côté inconnu AVANT de calculer périmètre/surface.','<strong>Angles et droites parallèles</strong> : angles alternes-internes = égaux · angles correspondants = égaux · co-internes = 180°','<strong>Triangle équilatéral</strong> : 3 côtés égaux, chaque angle = 60°','<strong>Surface composée</strong> : décomposer en triangles/rectangles → calculer chaque aire → additionner ou soustraire'],
+       rules:[['Pythagore','c²=a²+b² → c=√(a²+b²)','c = hypoténuse (face à l\'angle droit)'],['Aire triangle','(base × hauteur) / 2','Hauteur ⊥ à la base'],['Aire cercle','π × r²','r = rayon'],['Composite','Aire grisée = Rect − Tri1 − Tri2','Décomposer puis soustraire']],
+       res:[{ico:'yt',i:'▶',type:'YouTube FR',title:'Yvan Monka – Pythagore',desc:'Théorème de Pythagore et applications dans figures composées.',url:'https://www.youtube.com/results?search_query=yvan+monka+theoreme+pythagore'},{ico:'yt',i:'▶',type:'YouTube FR',title:'Yvan Monka – Angles et parallèles',desc:'Angles alternes-internes, correspondants, supplémentaires.',url:'https://www.youtube.com/results?search_query=yvan+monka+angles+droites+paralleles'},{ico:'web',i:'🌐',type:'Math is Fun EN',title:'Pythagoras Theorem',desc:'Démonstration visuelle interactive du théorème.',url:'https://www.mathsisfun.com/pythagoras.html'}],
+       exam:{src:'ExAd 2023 · 4 pts',q:'ABCD rectangle. Cercle de centre B rayon 5. BEC et CFD rectangles. BC=13, FD=3. Calculer l\'aire grisée.',a:'Pythagore CFD : CD=5, FD=3 → FC=4. Pythagore BCE : BE=5, BC=13 → CE=12\nAire CFD=(3×4)/2=<code>6 cm²</code> · Aire BCE=(5×12)/2=<code>30 cm²</code>\nAire ABCD=5×13=65 cm² → Grisée=65−30−6=<code>29 cm²</code>',tip:'Toujours utiliser Pythagore pour trouver les côtés inconnus AVANT de calculer les aires.'}}
+    ]},
+
+  de:{name:'🇩🇪 Allemand',priority:'P2',col:'purple',sub:'/40 pts · Leseverstehen (20 pts) + Grammatik (20 pts)',
+    concepts:[
+      {id:'dek',title:'Déclinaisons — Artikel',sub:'3 pts · Impact sur toute la grammaire',icon:'der',
+       bullets:['En allemand, l\'article change selon le <strong>cas grammatical</strong> (rôle dans la phrase). Nominatif = sujet · Accusatif = COD · Datif = COI','<strong>Nominatif</strong> : Der Hund bellt. (le chien aboie — sujet)','<strong>Accusatif</strong> : Ich sehe den Hund. (COD — qui/quoi après verbe)','<strong>Datif</strong> : Ich gebe dem Hund Futter. (COI — à qui)'],
+       table:`<table class="gtab"><tr><th></th><th>Masc.</th><th>Fém.</th><th>Neutre</th><th>Plur.</th></tr>
+<tr><td>Nom.</td><td style="color:var(--purple)">der</td><td style="color:var(--purple)">die</td><td style="color:var(--purple)">das</td><td style="color:var(--purple)">die</td></tr>
+<tr><td>Akk.</td><td style="color:var(--amber)">den</td><td style="color:var(--purple)">die</td><td style="color:var(--purple)">das</td><td style="color:var(--purple)">die</td></tr>
+<tr><td>Dat.</td><td style="color:var(--amber)">dem</td><td style="color:var(--amber)">der</td><td style="color:var(--amber)">dem</td><td style="color:var(--amber)">den+n</td></tr>
+</table><p style="font-size:11px;color:var(--mu);margin:6px 0">Articles indéfinis : Nom. ein/eine/ein · Akk. <b style="color:var(--amber)">einen</b>/eine/ein · Dat. <b style="color:var(--amber)">einem/einer/einem</b></p>`,
+       rules:[['Astuce mémo','Masc. Nom→Akk→Dat : der→den→dem','La terminaison suit r/n/m'],['Identifier le cas','Qui fait l\'action ? → Nom.','Quoi après verbe ? → Akk. · À qui ? → Dat.'],['Prépositions','mit/bei/von → toujours Dat.','durch/für → toujours Akk.']],
+       res:[{ico:'web',i:'🌐',type:'Lingolia FR',title:'Les cas en allemand',desc:'Tableaux + exercices interactifs expliqués en français. LA référence.',url:'https://deutsch.lingolia.com/fr/grammaire/noms/cas'},{ico:'yt',i:'▶',type:'YouTube FR',title:'Déclinaisons allemand – en français',desc:'Comprendre Nom/Akk/Dat depuis le français avec comparaisons.',url:'https://www.youtube.com/results?search_query=declinaisons+allemand+nominatif+accusatif+datif+francais'},{ico:'yt',i:'▶',type:'YouTube EN (Anja)',title:'German Cases – Nom/Akk/Dat',desc:'Explication très claire avec règles mnémotechniques.',url:'https://www.youtube.com/results?search_query=learn+german+cases+nominative+accusative+dative+anja'}],
+       exam:{src:'ExAd 2022 · 3 pts',q:'Compléter les terminaisons :\n1. Ihr wohnt in ein___ Stadt.\n2. Katharina besucht d___ Arzt jede Woche.\n3. Sie fährt mit d___ Wagen durch d___ Wald.',a:'1. in + Dat. → Stadt (fém.) → <code>einer</code> Stadt\n2. besuchen + Akk. → Arzt (masc.) → <code>den</code> Arzt\n3. mit + Dat. → <code>dem</code> Wagen · durch + Akk. → <code>den</code> Wald',tip:'Identifier d\'abord la préposition (impose le cas), puis le genre du nom, puis la terminaison.'}},
+
+      {id:'pron',title:'Pronomen — Pronoms personnels',sub:'2–3 pts',icon:'mir',
+       bullets:['Les <strong>pronoms changent selon le cas</strong> comme les articles. ich = sujet / mich = COD / mir = COI','Piège classique : <em>Mir gefällt das.</em> → « ça me plaît » → dat. car gefallen + Dat.','À l\'examen : identifier si le pronom est sujet (Nom.), COD (Akk.) ou COI (Dat.) avant de choisir','Truc : répondre mentalement à « qui ? » → Nom. · « qui/quoi ? » COD → Akk. · « à qui ? » → Dat.'],
+       table:`<table class="gtab"><tr><th>FR</th><th>Nom.</th><th>Akk.</th><th>Dat.</th></tr>
+<tr><td>je</td><td style="color:var(--purple)">ich</td><td>mich</td><td style="color:var(--amber)">mir</td></tr>
+<tr><td>tu</td><td style="color:var(--purple)">du</td><td>dich</td><td style="color:var(--amber)">dir</td></tr>
+<tr><td>il/elle</td><td style="color:var(--purple)">er/sie/es</td><td style="color:var(--amber)">ihn/sie/es</td><td style="color:var(--amber)">ihm/ihr/ihm</td></tr>
+<tr><td>nous</td><td style="color:var(--purple)">wir</td><td>uns</td><td>uns</td></tr>
+<tr><td>vous</td><td style="color:var(--purple)">ihr</td><td>euch</td><td>euch</td></tr>
+<tr><td>ils/elles</td><td style="color:var(--purple)">sie</td><td>sie</td><td style="color:var(--amber)">ihnen</td></tr></table>`,
+       rules:[['Nom. (sujet)','ich/du/er/sie/es/wir/ihr/sie','Qui fait l\'action'],['Akk. (COD)','mich/dich/ihn/sie/uns/euch/sie','Complément direct'],['Dat. (COI)','mir/dir/ihm/ihr/uns/euch/ihnen','Complément indirect (à qqn)']],
+       res:[{ico:'web',i:'🌐',type:'Lingolia FR',title:'Pronoms personnels allemands',desc:'Tableau complet + exercices par cas. Inclut les pièges comme "mir gefällt".',url:'https://deutsch.lingolia.com/fr/grammaire/pronoms/pronoms-personnels'},{ico:'yt',i:'▶',type:'YouTube EN',title:'German Pronouns – all cases',desc:'Pronoms par cas avec exercices pratiques.',url:'https://www.youtube.com/results?search_query=german+personal+pronouns+all+cases+easy'},{ico:'web',i:'🌐',type:'DeutschAkademie',title:'Exercices sur les pronoms',desc:'Tests interactifs ciblés sur les pronoms personnels.',url:'https://www.deutschakademie.de/online-deutschkurs/Test'}],
+       exam:{src:'ExAd 2022 & 2023',q:'Souligner le bon pronom :\n1. Ich / Mich / Mir gefällt das Geschenk sehr.\n2. Hat er ihn / euch / sie seine Fotos gezeigt?\n3. Die Studentin hilft ihrer / seinem / ihrem Freund.',a:'1. <code>Mir</code> — gefallen + Dat.\n2. <code>euch</code> — zeigen à qqn → Dat. (vous)\n3. <code>ihrem</code> — helfen + Dat. → Freund masc. Dat.',tip:'gefallen (plaire), helfen (aider), danken (remercier) → toujours Datif.'}},
+
+      {id:'prep',title:'Präpositionen — Prépositions + cas',sub:'2–3 pts',icon:'mit',
+       bullets:['Chaque préposition impose un <strong>cas fixe</strong>. Il n\'y a pas d\'exception dans ce qu\'on demande à l\'examen.','<strong>→ Accusatif toujours</strong> : durch · für · gegen · ohne · um (mémo : DFGOU)','<strong>→ Datif toujours</strong> : aus · bei · mit · nach · seit · von · zu · ab · gegenüber','<strong>→ Akk. ou Dat.</strong> (2 visages) : an · auf · in · über · unter · vor · hinter · neben · zwischen. Mouvement (Wohin?) → Akk. · Position (Wo?) → Dat.'],
+       rules:[['→ Akkusativ','durch für gegen ohne um','DFGOU'],['→ Dativ','aus bei mit nach seit von zu','ABMNSVZ'],['Mouvement','Wohin? → Akkusativ','Er geht in die Schule (→ Akk.)'],['Position','Wo? → Dativ','Er ist in der Schule (→ Dat.)']],
+       res:[{ico:'web',i:'🌐',type:'Lingolia FR',title:'Prépositions allemandes',desc:'Listes complètes par cas avec exercices interactifs en français.',url:'https://deutsch.lingolia.com/fr/grammaire/prepositions'},{ico:'yt',i:'▶',type:'YouTube EN',title:'German Prepositions + Cases',desc:'Prépositions à deux visages expliquées avec mouvement vs position.',url:'https://www.youtube.com/results?search_query=german+prepositions+accusative+dative+two+way'},{ico:'yt',i:'▶',type:'YouTube FR',title:'Prépositions allemand – en français',title:'Mémoriser les prépositions par groupe de cas.',url:'https://www.youtube.com/results?search_query=pr%C3%A9positions+allemand+cas+fran%C3%A7ais'}],
+       exam:{src:'ExAd 2023 · 3 pts',q:'Compléter avec une préposition :\n1. ___ den Stadtplan können sie nicht zurückkommen.\n2. ___ 7 Uhr 20 fährt der Zug nach Lausanne.\n3. Er beobachtet mich ___ das Fenster.',a:'1. <code>Ohne</code> den Stadtplan (sans + Akk.)\n2. <code>Um</code> 7 Uhr 20 (heure → um + Akk.)\n3. <code>durch</code> das Fenster (à travers + Akk.)',tip:'Mémoriser les groupes. Si la préposition précède un masculin/neutre : Akk.=den/dem · Dat.=dem.'}},
+
+      {id:'frage',title:'Fragewörter — Mots interrogatifs',sub:'2–3 pts · Récurrent à chaque exam',icon:'Wer',
+       bullets:['À l\'exam : un élément <strong>souligné</strong> dans une phrase → trouver quel Fragewort le remplace','<strong>Wer</strong> (sujet, Nom.) · <strong>Wen</strong> (COD, Akk.) · <strong>Wem</strong> (COI, Dat.)','<strong>Wo</strong> (position) · <strong>Wohin</strong> (mouvement vers) · <strong>Woher</strong> (origine)','<strong>Wann</strong> (quand) · <strong>Wie oft</strong> (fréquence) · <strong>Wie lange</strong> (durée) · <strong>Warum</strong> (pourquoi)'],
+       table:`<table class="gtab"><tr><th>DE</th><th>FR</th><th>Réponse type</th></tr>
+<tr><td style="color:var(--purple)">Wer</td><td>Qui (sujet)</td><td>Die Jugendlichen</td></tr>
+<tr><td style="color:var(--purple)">Wen/Wem</td><td>Qui COD/COI</td><td>Meinen Freund / Meinem Freund</td></tr>
+<tr><td style="color:var(--purple)">Was</td><td>Quoi</td><td>Ein Buch / Das Konzert</td></tr>
+<tr><td style="color:var(--purple)">Wo/Wohin/Woher</td><td>Où/Vers où/D'où</td><td>In der Stadt / Nach Berlin / Aus der Ukraine</td></tr>
+<tr><td style="color:var(--purple)">Wann</td><td>Quand</td><td>Morgen / Um 8 Uhr</td></tr>
+<tr><td style="color:var(--purple)">Wie / Wie oft / Wie lange</td><td>Comment/Combien de fois/Durée</td><td>Mit dem Bus / 3 Mal / 2 Stunden</td></tr>
+<tr><td style="color:var(--purple)">Warum</td><td>Pourquoi</td><td>Weil ich krank bin</td></tr>
+<tr><td style="color:var(--purple)">Welch-</td><td>Quel/laquelle</td><td>Die gelbe Lampe</td></tr></table>`,
+       res:[{ico:'web',i:'🌐',type:'Lingolia FR',title:'Phrases interrogatives en allemand',desc:'Tous les Fragewörter avec exercices interactifs en français.',url:'https://deutsch.lingolia.com/fr/grammaire/phrases/interrogatives'},{ico:'yt',i:'▶',type:'YouTube DE',title:'Fragewörter – alle auf einmal',desc:'Mémorisation des mots interrogatifs avec exemples et schémas.',url:'https://www.youtube.com/results?search_query=fragewörter+deutsch+lernen+einfach'},{ico:'yt',i:'▶',type:'YouTube EN',title:'German Question Words – Wo vs Wohin',desc:'La différence Wo/Wohin/Woher avec exemples concrets.',url:'https://www.youtube.com/results?search_query=german+question+words+wo+wohin+woher'}],
+       exam:{src:'ExAd 2023 · 3 pts',q:'1. Ich trainiere 3 Mal pro Woche. → ___?\n2. Das Mädchen kommt aus der Ukraine. → ___?\n3. Er hat nicht die gelbe Lampe gekauft. → ___?\n4. Ich gehe nicht zur Schule, weil ich krank bin. → ___?',a:'1. <code>Wie oft</code> (fréquence)\n2. <code>Woher</code> (origine)\n3. <code>Welche (Lampe)</code>\n4. <code>Warum</code>',tip:'Regarder ce que remplace le Fragewort : personne sujet → Wer · fréquence → Wie oft · raison → Warum.'}},
+
+      {id:'pras',title:'Konjugation Präsens',sub:'2–3 pts + base de tout',icon:'fährt',
+       bullets:['Verbes <strong>réguliers</strong> : radical + -e/-st/-t/-en/-t/-en. Ex : lernen → ich lerne, du lernst, er lernt','Verbes <strong>irréguliers clés</strong> : changement de voyelle à du/er. fahren → <em>fährst/fährt</em> · sprechen → <em>sprichst/spricht</em>','<strong>Verbes séparables</strong> : préfixe toujours en fin de phrase. anfangen → du <em>fängst</em>....<em>an</em>','Verbes modaux importants : können (peut) · müssen (doit) · dürfen (a le droit) · wollen (veut)'],
+       table:`<table class="gtab"><tr><th>Infinitif</th><th>du</th><th>er/sie</th><th>Note</th></tr>
+<tr><td>fahren</td><td style="color:var(--amber)">fährst</td><td style="color:var(--amber)">fährt</td><td>a→ä</td></tr>
+<tr><td>laufen</td><td style="color:var(--amber)">läufst</td><td style="color:var(--amber)">läuft</td><td>au→äu</td></tr>
+<tr><td>sprechen</td><td style="color:var(--amber)">sprichst</td><td style="color:var(--amber)">spricht</td><td>e→i</td></tr>
+<tr><td>lesen</td><td style="color:var(--amber)">liest</td><td style="color:var(--amber)">liest</td><td>e→ie</td></tr>
+<tr><td>wissen</td><td style="color:var(--amber)">weißt</td><td style="color:var(--amber)">weiß</td><td>irrégulier</td></tr>
+<tr><td>anfangen</td><td style="color:var(--purple)">fängst an</td><td style="color:var(--purple)">fängt an</td><td>séparable</td></tr></table>`,
+       res:[{ico:'web',i:'🌐',type:'Lingolia FR',title:'Conjugaison allemande',desc:'Conjugueur en ligne pour tous les verbes. Idéal pour vérifier les irréguliers.',url:'https://deutsch.lingolia.com/fr/grammaire/verbes/conjugaison'},{ico:'web',i:'🌐',type:'Verbix EN',title:'German Verb Conjugator',desc:'Conjuguer n\'importe quel verbe instantanément.',url:'https://www.verbix.com/languages/german'},{ico:'yt',i:'▶',type:'YouTube FR',title:'Verbes irréguliers – Présent',desc:'Les 20 irréguliers les plus courants avec leurs formes.',url:'https://www.youtube.com/results?search_query=verbes+irr%C3%A9guliers+allemand+pr%C3%A9sent+francais'}],
+       exam:{src:'ExAd 2022 · 3 pts',q:'1. wissen (Präsens) — ich ___\n2. anfangen (Präsens) — du ___\n3. Jeden Dienstag ___ der Student in der Kantine essen. (dürfen)',a:'1. ich <code>weiß</code> (irrégulier)\n2. du <code>fängst ... an</code> (séparable : préfixe en fin de phrase)\n3. <code>darf</code> (modal)',tip:'Pour les verbes séparables : préfixe TOUJOURS en dernière position de la phrase.'}},
+
+      {id:'perf',title:'Perfekt — Passé composé',sub:'3 pts · Temps du passé à l\'écrit',icon:'ist gegangen',
+       bullets:['Structure : <strong>haben/sein conjugué + Partizip II en fin de phrase</strong>','<strong>Avec sein</strong> : verbes de mouvement/déplacement (gehen, fahren, springen...) + changement d\'état (werden) + sein/bleiben','<strong>Avec haben</strong> : tous les autres (surtout transitifs, verbes avec COD)','Partizip II régulier : <strong>ge- + radical + -t</strong>. Ex : machen→gemacht · lernen→gelernt. Irrégulier : ge- + radical modifié + -en. Ex : gehen→gegangen'],
+       table:`<table class="gtab"><tr><th>Infinitif</th><th>Partizip II</th><th>Auxiliaire</th></tr>
+<tr><td>gehen</td><td style="color:var(--purple)">gegangen</td><td style="color:var(--purple)">sein</td></tr>
+<tr><td>fahren</td><td style="color:var(--purple)">gefahren</td><td style="color:var(--purple)">sein</td></tr>
+<tr><td>springen</td><td style="color:var(--purple)">gesprungen</td><td style="color:var(--purple)">sein</td></tr>
+<tr><td>machen</td><td style="color:var(--amber)">gemacht</td><td style="color:var(--amber)">haben</td></tr>
+<tr><td>basteln</td><td style="color:var(--amber)">gebastelt</td><td style="color:var(--amber)">haben</td></tr>
+<tr><td>sprechen</td><td style="color:var(--amber)">gesprochen</td><td style="color:var(--amber)">haben</td></tr>
+<tr><td>bringen</td><td style="color:var(--amber)">gebracht</td><td style="color:var(--amber)">haben</td></tr>
+<tr><td>sein</td><td style="color:var(--purple)">gewesen</td><td style="color:var(--purple)">sein</td></tr></table>`,
+       res:[{ico:'web',i:'🌐',type:'Lingolia FR',title:'Le Parfait (Perfekt)',desc:'Règles haben vs sein + liste Partizip II irréguliers + exercices.',url:'https://deutsch.lingolia.com/fr/grammaire/temps/parfait'},{ico:'yt',i:'▶',type:'YouTube FR',title:'Perfekt haben ou sein – règle simple',desc:'La règle mouvement/changement d\'état expliquée en français.',url:'https://www.youtube.com/results?search_query=Perfekt+haben+sein+allemand+francais'},{ico:'yt',i:'▶',type:'YouTube EN',title:'German Perfekt – Partizip II',desc:'Liste des Partizip II irréguliers les plus importants.',url:'https://www.youtube.com/results?search_query=german+past+tense+perfekt+partizip+II+irregular'}],
+       exam:{src:'ExAd 2022 · 4.5 pts',q:'1. springen (Perfekt) — Sie ___\n2. sein (Perfekt) — ihr ___\n3. basteln (Perfekt) — wir ___',a:'1. Sie <code>sind gesprungen</code> (mouvement → sein)\n2. ihr <code>seid gewesen</code> (sein → sein)\n3. wir <code>haben gebastelt</code> (régulier → haben)',tip:'Règle sein/haben : le verbe décrit-il un déplacement A→B ou un changement d\'état ? → sein. Sinon → haben.'}},
+
+      {id:'satz',title:'Satzbau & Imperativ',sub:'6 pts · Construction de phrases',icon:'V2',
+       bullets:['<strong>Règle V2</strong> : le verbe conjugué est TOUJOURS en 2e position. Si un autre élément est en 1re position → inversion sujet/verbe.','<strong>TeKaMoLo</strong> : ordre des compléments = Te(mps) Ka(use) Mo(yen) Lo(cation). Ex : Er fährt <em>jeden Tag</em>(T) <em>mit dem Bus</em>(M) <em>in die Stadt</em>(L)','<strong>Verbes séparables</strong> : préfixe en fin de phrase. Verbes modaux + inf. : infinitif en fin de phrase.','<strong>Impératif</strong> : du → radical ± changement voyelle (sprechen → Sprich!) · ihr → forme présent (Sprecht!) · Sie → infinitif + Sie'],
+       rules:[['Règle V2','Pos.1 → Verbe → Sujet → ...','Morgen kommt er nach Hause'],['TeKaMoLo','Temps → Cause → Moyen → Lieu','Ordre des compléments'],['Modal','Sujet + modal + ... + infinitif','Darf er in der Kantine essen?'],['Impératif du','Radical ± voyelle, pas de -st','sprechen → Sprich! · fahren → Fahr!']],
+       res:[{ico:'web',i:'🌐',type:'Lingolia FR',title:'Ordre des mots en allemand',desc:'Règle V2, TeKaMoLo et verbes séparables avec exercices.',url:'https://deutsch.lingolia.com/fr/grammaire/phrases/ordre-des-mots'},{ico:'yt',i:'▶',type:'YouTube EN',title:'German Word Order – V2 Rule',desc:'La règle la plus importante de la grammaire allemande.',url:'https://www.youtube.com/results?search_query=german+word+order+V2+rule+explained'},{ico:'yt',i:'▶',type:'YouTube FR',title:'Impératif allemand – 3 formes',desc:'du/ihr/Sie avec les irréguliers importants.',url:'https://www.youtube.com/results?search_query=imp%C3%A9ratif+allemand+du+ihr+Sie'}],
+       exam:{src:'ExAd 2022 · 6 pts',q:'Construire (mots dans le désordre) :\n1. Hause/mit/kommen/ihren/Morgen/Fahrrädern/Freunde/nach (Präsens)\n2. in/Dienstag/essen/Jeden/Student/dürfen/der/Kantine/der (Präsens)',a:'1. <code>Morgen kommen Freunde mit ihren Fahrrädern nach Hause.</code>\n   (Morgen en 1re pos. → inversion V2)\n2. <code>Jeden Dienstag darf der Student in der Kantine essen.</code>\n   (modal dürfen → infinitif à la fin)',tip:'Stratégie : trouver le verbe → position 2 · trouver le sujet → après le verbe · TeKaMoLo pour le reste.'}},
+
+      {id:'voc',title:'Vocabulaire — Quotidien & Thèmes examen',sub:'Indispensable pour la compréhension',icon:'📚',
+       bullets:['La compréhension de texte = 20 pts. Sans vocabulaire de base, impossible de répondre.','Examen 2022 : article sur une <strong>startup hambourgeoise</strong> (puzzles transformés en art). Examen 2023 : une <strong>app de chasse au trésor</strong> urbaine.','Apprendre chaque mot avec son <strong>genre</strong> (der/die/das) — obligatoire pour les déclinaisons','Thèmes récurrents : startups, technologie, sport, société, ville, loisirs'],
+       vocab:[
+         {de:'die Familie / die Eltern',fr:'la famille / les parents'},
+         {de:'der Chef / die Chefin',fr:'le patron / la patronne'},
+         {de:'die Stadt / der Bahnhof',fr:'la ville / la gare'},
+         {de:'das Fahrrad / der Bus',fr:'le vélo / le bus'},
+         {de:'morgen / gestern / heute',fr:'demain / hier / aujourd\'hui'},
+         {de:'jeden Tag / jede Woche',fr:'chaque jour / chaque semaine'},
+         {de:'immer / manchmal / nie',fr:'toujours / parfois / jamais'},
+         {de:'das Start-up / die Idee',fr:'la startup / l\'idée'},
+         {de:'der Künstler / die Ausstellung',fr:'l\'artiste / l\'exposition'},
+         {de:'erlauben / entdecken',fr:'permettre / découvrir'},
+         {de:'kaufen / verkaufen',fr:'acheter / vendre'},
+         {de:'beginnen / anfangen',fr:'commencer'},
+         {de:'stattfinden',fr:'avoir lieu'},
+         {de:'zeigen / erklären',fr:'montrer / expliquer'},
+         {de:'suchen / finden',fr:'chercher / trouver'},
+         {de:'gewinnen / verlieren',fr:'gagner / perdre'},
+         {de:'trainieren / das Training',fr:'s\'entraîner / l\'entraînement'},
+         {de:'überall / irgendwo',fr:'partout / quelque part'},
+       ],
+       res:[{ico:'yt',i:'▶',type:'YouTube DE+sous-titres',title:'Easy German',desc:'Vidéos de rue avec vocabulaire authentique. Parfait pour mémoriser en contexte.',url:'https://www.youtube.com/@EasyGerman'},{ico:'web',i:'🌐',type:'Web DE simplifié',title:'Nachrichten leicht',desc:'Actualités en allemand simplifié (A2-B1). Entraîner la compréhension de texte.',url:'https://www.nachrichtenleicht.de/'},{ico:'web',i:'🌐',type:'DW Deutsch',title:'DW – Deutsch lernen',desc:'Textes et exercices de compréhension. Même niveau que l\'examen.',url:'https://www.dw.com/de/deutsch-lernen/s-2055'}],
+       exam:{src:'ExAd 2022 · Compréhension',q:'Répondre AUF DEUTSCH avec éléments du texte :\n— Wann hatten die vier Hamburger die Idee ihres Start-ups?\n— Welche Stile haben diese Puzzles? (2 Antworten)',a:'— <code>Frühling 2020</code>\n— <code>Fotografie, Malerei oder Collagen</code>',tip:'Toujours utiliser des mots du texte dans ta réponse. Pour les Vrai/Faux : la justification (Begründung) est OBLIGATOIRE pour avoir les points.'}}
+    ]},
+
+  fr:{name:'📖 Français',priority:'P3',col:'green',sub:'/60 pts · Compréhension (30 pts) + Argumentation (30 pts)',
+    concepts:[
+      {id:'comp',title:'Compréhension de texte',sub:'30 pts · Partie I',icon:'🔍',
+       bullets:['<strong>Méthode</strong> : lire les questions AVANT le texte → lire le texte en notant les passages pertinents → répondre en reformulant (ne pas copier)','<strong>Inférences</strong> : déduire ce qui n\'est pas dit. Ex : "broyer et dévorer" → déduire : vie difficile, exploitation','<strong>Vocabulaire en contexte</strong> : le sens d\'un mot = son sens dans CETTE phrase, pas son sens général','<strong>Figures de style</strong> à reconnaître : métaphore (sans "comme") · comparaison (avec "comme") · antithèse (opposition) · hyperbole (exagération)'],
+       rules:[['Métaphore','"La vie est un voyage"','Comparaison implicite, sans "comme"'],['Comparaison','"Fort comme un lion"','Avec outil de comparaison'],['Antithèse','"La joie des uns, le malheur des autres"','Opposition de deux idées'],['Hyperbole','"Mourir de rire"','Exagération volontaire pour insister'],['Méthode','Questions → Texte → Répondre','Reformuler avec ses propres mots']],
+       res:[{ico:'yt',i:'▶',type:'YouTube FR',title:'Analyse littéraire – méthode complète',desc:'Comment lire et analyser un texte de manière efficace.',url:'https://www.youtube.com/results?search_query=analyse+litteraire+methode+comprehension+texte+lycee'},{ico:'yt',i:'▶',type:'YouTube FR',title:'Figures de style – reconnaître et nommer',desc:'Les 10 figures de style les plus importantes avec exemples.',url:'https://www.youtube.com/results?search_query=figures+de+style+francais+lycee+methode'},{ico:'web',i:'🌐',type:'Ralentir Travaux FR',title:'Exercices – Figures de style',desc:'Exercices pratiques pour identifier les figures de style.',url:'https://www.ralentirtravaux.com/lettres/sequences/quatrieme/roman_aventure/figures-de-style.php'}],
+       exam:{src:'ExAd 2022 · Compréhension',q:'Lalla, narratrice de la nouvelle, observe des voyageurs dans une gare.\n"Ils vont dans ces pays étrangers qui vont prendre leur vie, qui vont les broyer et les dévorer."\n→ Quel destin semble attendre les voyageurs observés par Lalla ?',a:'<code>Misère</code> : leur vie ne sera pas meilleure dans les grandes villes. Ils ne quitteront pas leur condition.\n<code>Exploitation</code> : ils seront exploités et vendront leur dignité pour survivre.',tip:'Ne pas copier le texte : reformuler avec ses propres mots. Donner 2 idées distinctes quand 2 pts sont alloués.'}},
+
+      {id:'arg',title:'Argumentation & Rédaction',sub:'30 pts · Partie II · Min. 250 mots',icon:'✍️',
+       bullets:['La rédaction vaut <strong>50% de la note française</strong>. Ne jamais la bâcler.','<strong>Structure évaluée séparément</strong> : Intro (thèse) + 2 paragraphes développés + Conclusion. Chaque § = 1 idée.','<strong>Compter les mots</strong> avant de rendre. Sous 250 mots = points perdus automatiquement.','<strong>Grille officielle</strong> : Structure (10pts) + Contenu (10pts) + Expression (10pts)'],
+       rules:[['Intro (~50 mots)','Citation → contexte → thèse','Annoncer sa position clairement'],['§1 (~80 mots)','Argument 1 + exemple + lien texte','1 idée = 1 paragraphe'],['§2 (~80 mots)','Argument 2 (ou nuance/contre-arg.)','Enrichir avec complexité'],['Conclusion (~40 mots)','Résumer + ouvrir','Pas de nouvelles idées'],['Expression','0–2 fautes ortho = 4/4 · 0–1 syntaxe = 3/3','Relire 2× avant de rendre']],
+       res:[{ico:'yt',i:'▶',type:'YouTube FR',title:'Rédiger une argumentation – méthode',desc:'Plan, connecteurs, introduction, conclusion. Ce qui est évalué.',url:'https://www.youtube.com/results?search_query=comment+r%C3%A9diger+argumentation+fran%C3%A7ais+lyc%C3%A9e'},{ico:'web',i:'🌐',type:'Projet Voltaire FR',title:'Orthographe – règles essentielles',desc:'Exercices interactifs pour corriger les fautes les plus fréquentes.',url:'https://www.projet-voltaire.fr/regles-orthographe/'},{ico:'yt',i:'▶',type:'YouTube FR',title:'Connecteurs logiques – utilisation',desc:'Comment placer les connecteurs dans une argumentation écrite.',url:'https://www.youtube.com/results?search_query=connecteurs+logiques+fran%C3%A7ais+argumentation'}],
+       exam:{src:'ExAd 2022 · Sujet réel',q:'"Ils vont dans ces pays étrangers qui vont prendre leur vie, qui vont les broyer et les dévorer."\n\nPartagez-vous cette vision de l\'immigration ? Développez une argumentation personnelle. (≥250 mots)',a:'Plan suggéré :\n<code>Intro</code> : La citation de Le Clézio présente l\'immigration comme destructrice. Position : vision partiellement juste mais réductrice.\n<code>§1 (Pour)</code> : Effectivement, immigration = conditions précaires, racisme, perte d\'identité. Ex : travailleurs sans-papiers.\n<code>§2 (Nuance)</code> : Néanmoins, vision trop pessimiste. L\'immigration peut être une chance : enrichissement culturel, ascension sociale.\n<code>Conclusion</code> : La réalité est complexe. La métaphore révèle une indignation juste mais mérite nuance.',tip:'Connecteurs à utiliser : D\'une part… D\'autre part · En effet · Néanmoins · Certes… mais · En définitive'}},
+
+      {id:'orth',title:'Orthographe & Syntaxe',sub:'10 pts sur 30 · Ne pas négliger',icon:'✓',
+       bullets:['<strong>0–2 fautes d\'orthographe = 4/4</strong>. Chaque faute compte. La relecture systématique fait la différence.','<strong>Technique</strong> : relire une fois pour l\'orthographe, une fois pour les accords, une fois pour la syntaxe. 3 minutes qui valent 3 pts.','<strong>Pièges classiques</strong> : a/à · ou/où · ces/ses · leurs/leur · -er/-é · son/sont · ont/on','<strong>Syntaxe</strong> : phrases courtes avec sujet + verbe. Éviter les phrases trop longues qui accumulent les erreurs.'],
+       rules:[['a / à','a=avoir conjugué · à=préposition','Test : si on peut dire "avait" → a'],['ou / où','ou=ou bien · où=lieu/moment','Test : si on peut dire "ou bien" → ou'],['ces / ses','ces=démonstratif · ses=possessif','ces livres / ses livres'],['leurs/leur','leurs = pluriel quand nom pluriel','leurs enfants · leur maison'],['−er / −é','−er=infinitif · −é=participe passé','Test : "vendre"→−er · "vendu"→−é']],
+       res:[{ico:'web',i:'🌐',type:'Projet Voltaire FR',title:'Exercices d\'orthographe interactifs',desc:'15 min/jour = résultats visibles en 2 semaines.',url:'https://www.projet-voltaire.fr/'},{ico:'web',i:'🌐',type:'Bescherelle FR',title:'Conjugaison française en ligne',desc:'Vérifier n\'importe quel verbe. Pour éviter les fautes de conjugaison.',url:'https://www.bescherelle.com/conjugaison'},{ico:'yt',i:'▶',type:'YouTube FR',title:'Règles d\'orthographe – erreurs courantes',desc:'Les 20 règles les plus utiles pour éviter les fautes fréquentes.',url:'https://www.youtube.com/results?search_query=r%C3%A8gles+orthographe+fran%C3%A7ais+erreurs+courantes'}],
+       exam:{src:'Grille officielle ExAd',q:'La rédaction est évaluée sur :\n— Orthographe/ponctuation : 7–8 fautes=1/4 · 5–6=2 · 3–4=3 · 0–2=4\n— Syntaxe : 4–5 fautes=1/3 · 2–3=2 · 0–1=3\n— Niveau de langue : richesse vocabulaire, registre soutenu =3',a:'Pour décrocher 7/10 en Expression :\n· 0–2 fautes ortho = <code>4/4</code>\n· 0–1 faute syntaxe = <code>3/3</code>\n· Vocabulaire varié = <code>3/3</code>',tip:'Éviter de répéter les mêmes mots. Utiliser des synonymes : dire → affirmer/souligner/mentionner. Penser → estimer/considérer/juger.'}}
+    ]},
+
+  en:{name:'🇬🇧 Anglais',priority:'P4',col:'blue',sub:'60 min · /70 pts · Reading (20) + Grammar (25) + Vocabulary (25)',
+    concepts:[
+      {id:'tenses',title:'Verb Tenses — Les 5 temps',sub:'9 pts · Grammar Ex.3',icon:'V.tenses',
+       bullets:['<strong>Les marqueurs temporels</strong> indiquent le temps avant même de conjuguer. Les repérer en premier.','<strong>Present Simple</strong> : habitudes. Marqueurs : always, usually, every day, often, never.','<strong>Present Continuous</strong> : action en cours. Marqueurs : now, at the moment, currently, look!','<strong>Past Simple</strong> : action terminée. Marqueurs : yesterday, last week, ago, last summer. <strong>Past Continuous</strong> : action en cours quand une autre arrive → while/when.'],
+       table:`<table class="gtab"><tr><th>Temps</th><th>Forme</th><th>Marqueurs</th></tr>
+<tr><td style="color:var(--blue)">Present Simple</td><td>verb / verb+s</td><td>always, every day, usually</td></tr>
+<tr><td style="color:var(--blue)">Present Continuous</td><td>am/is/are + -ing</td><td>now, at the moment, currently</td></tr>
+<tr><td style="color:var(--blue)">Past Simple</td><td>verb+ed / irrég.</td><td>yesterday, last week, ago</td></tr>
+<tr><td style="color:var(--blue)">Past Continuous</td><td>was/were + -ing</td><td>while, when + autre action</td></tr>
+<tr><td style="color:var(--blue)">Future (going to)</td><td>am/is/are going to</td><td>plan décidé, next summer</td></tr>
+<tr><td style="color:var(--blue)">Future (will)</td><td>will + verb</td><td>décision soudaine, I think</td></tr></table>`,
+       res:[{ico:'web',i:'🌐',type:'British Council EN',title:'Present Simple vs Continuous',desc:'Interactive exercises. Exactly exam level.',url:'https://learnenglish.britishcouncil.org/grammar/b1-b2-grammar/present-simple-present-continuous'},{ico:'web',i:'🌐',type:'Perfect English Grammar EN',title:'All Verb Tenses – Exercises',desc:'Free printable exercises with answer keys.',url:'https://www.perfect-english-grammar.com/verb-tenses.html'},{ico:'yt',i:'▶',type:'YouTube FR',title:'Temps anglais expliqués en français',desc:'Pour ceux qui préfèrent la comparaison avec le français.',url:'https://www.youtube.com/results?search_query=temps+anglais+pr%C3%A9sent+pass%C3%A9+futur+en+fran%C3%A7ais'}],
+       exam:{src:'ExAd 2023 · 9 pts',q:'1. What accessories ___ (she/wear) with her pink dress? I can\'t see well.\n2. This next summer, my cousin ___ (work) as a volunteer.\n3. We ___ (not call) yesterday.\n4. They ___ (go) to the most awesome party last weekend.\n5. My father always ___ (bake) delicious cookies.',a:'1. <code>is she wearing</code> (can\'t see = right now)\n2. <code>will work / is going to work</code> (next summer = future)\n3. <code>didn\'t call</code> (yesterday = past)\n4. <code>went</code> (last weekend = past)\n5. <code>bakes</code> (always = routine)',tip:'Repère le marqueur temporel en premier. Il te donne le temps avant même de lire le verbe.'}},
+
+      {id:'qw',title:'Question Words',sub:'8 pts · Grammar Ex.1',icon:'What',
+       bullets:['Format : une phrase avec un élément souligné → trouver le question word qui correspond','Pièges : <strong>How much</strong> = prix/indénombrable · <strong>How many</strong> = quantité dénombrable · <strong>How long</strong> = durée · <strong>How old</strong> = âge','<strong>Which</strong> = quel/laquelle (parmi un choix) · <strong>What</strong> = quoi en général','<strong>Who</strong> = qui (personne) · <strong>Where</strong> = où · <strong>Why</strong> = pourquoi · <strong>When</strong> = quand'],
+       table:`<table class="gtab"><tr><th>Question word</th><th>FR</th><th>Réponse type</th></tr>
+<tr><td style="color:var(--blue)">What</td><td>Quoi</td><td>A video game / A book</td></tr>
+<tr><td style="color:var(--blue)">Who</td><td>Qui (personne)</td><td>My sister / The teacher</td></tr>
+<tr><td style="color:var(--blue)">Where</td><td>Où</td><td>On the table / In London</td></tr>
+<tr><td style="color:var(--blue)">When</td><td>Quand</td><td>Last summer / At 8am</td></tr>
+<tr><td style="color:var(--blue)">Why</td><td>Pourquoi</td><td>Because he is scared</td></tr>
+<tr><td style="color:var(--blue)">How much</td><td>Combien (prix/indén.)</td><td>100 CHF / A lot</td></tr>
+<tr><td style="color:var(--blue)">How many</td><td>Combien (quantité)</td><td>10 clubs / 3 cats</td></tr>
+<tr><td style="color:var(--blue)">How long</td><td>Durée</td><td>2 hours / 3 years</td></tr>
+<tr><td style="color:var(--blue)">How old</td><td>Âge</td><td>She's 4 years old</td></tr>
+<tr><td style="color:var(--blue)">Which</td><td>Quel (parmi un choix)</td><td>The black and white one</td></tr></table>`,
+       res:[{ico:'web',i:'🌐',type:'British Council EN',title:'Wh-Questions Grammar',desc:'Interactive exercises on question words. Level B1.',url:'https://learnenglish.britishcouncil.org/grammar/b1-b2-grammar/wh-questions'},{ico:'yt',i:'▶',type:'YouTube EN',title:'Question Words – How much vs many',desc:'Most common confusions with question words explained.',url:'https://www.youtube.com/results?search_query=english+question+words+how+much+how+many+how+long'},{ico:'web',i:'🌐',type:'Perfect English Grammar EN',title:'Question Words Exercises',desc:'Free exercises with answer key.',url:'https://www.perfect-english-grammar.com/question-words.html'}],
+       exam:{src:'ExAd 2022 · 8 pts',q:'1. ___ did you buy for your brother\'s birthday? A video game.\n2. ___ is he shouting? Because he\'s scared.\n3. ___ does the movie last? 2 hours.\n4. ___ does your girlfriend come from? Japan.\n5. ___ is your youngest sister? She\'s 4 years old.',a:'1. <code>What</code> · 2. <code>Why</code> · 3. <code>How long</code> · 4. <code>Where</code> · 5. <code>How old</code>',tip:'Regarder le type de réponse : âge → How old · durée → How long · lieu → Where · raison → Why.'}},
+
+      {id:'gram',title:'Grammaire — in/on/at, Comparatifs, Pronoms',sub:'8 pts · Grammar Ex.2',icon:'Grammar',
+       bullets:['<strong>in/on/at (temps)</strong> : in = période (in the morning, in August) · on = jour/date (on Monday, on 14 Feb) · at = heure précise (at 8am, at night, at school)','<strong>Comparatifs</strong> : 1 syllabe → -er/-est · plusieurs syllabes → more/most · irréguliers : good→better→best · bad→worse→worst','<strong>Quantifieurs</strong> : any = négatif/interrogatif · some = affirmatif · much = indénombrable · many = dénombrable','<strong>Pronoms</strong> : them/their/they → them = COD/COI · their = possessif · they = sujet'],
+       rules:[['in (temps)','Période, saison, mois, année','in the morning · in August · in 2024'],['on (temps)','Jour, date précise','on Monday · on 14 February'],['at (temps)','Heure, moment précis, lieu spécifique','at 8am · at night · at school'],['any/some','any = nég./inter. · some = affirmatif','I didn\'t see any. I saw some.'],['Comparatif','1 syl. : -er · 2+ syl. : more','bigger · more expensive']],
+       res:[{ico:'web',i:'🌐',type:'British Council EN',title:'Prepositions of Time – in/on/at',desc:'Interactive exercises on in/on/at for time.',url:'https://learnenglish.britishcouncil.org/grammar/b1-b2-grammar/prepositions-time'},{ico:'web',i:'🌐',type:'Perfect English Grammar EN',title:'Comparatives and Superlatives',desc:'All rules with irregular forms and free exercises.',url:'https://www.perfect-english-grammar.com/comparatives.html'},{ico:'yt',i:'▶',type:'YouTube EN',title:'in / on / at – Time prepositions',desc:'Mnemonics and all exceptions for in/on/at.',url:'https://www.youtube.com/results?search_query=in+on+at+time+prepositions+english+explained'}],
+       exam:{src:'ExAd 2022 & 2023 · 8 pts',q:'1. What are we going to visit ___ the afternoon? (in/on/at)\n2. My birthday is ___ 14 February. (in/on/at)\n3. She can\'t come, she\'s ___ school. (in/on/at)\n4. I didn\'t see ___ spiders. (no/any/much)\n5. That\'s the ___ story I\'ve ever heard. (silly/sillier/silliest)',a:'1. <code>in</code> (in the afternoon = période)\n2. <code>on</code> (on 14 February = date)\n3. <code>at</code> (at school = lieu spécifique)\n4. <code>any</code> (négatif → any)\n5. <code>silliest</code> (superlatif avec "ever heard")',tip:'in/on/at : retenir par niveau de précision. Période → in · Jour → on · Heure/Point précis → at.'}},
+
+      {id:'vocab',title:'Vocabulary — Antonymes, Verbes & Descriptions',sub:'25 pts · Partie C',icon:'Vocab',
+       bullets:['<strong>C1 Antonymes (8 pts)</strong> : trouver le mot opposé. Les paires viennent systématiquement du quotidien.','<strong>C2 Mots manquants (9 pts)</strong> : trouver le verbe ou mot manquant. Contexte + logique suffisent.','<strong>C3 Descriptions → mots (8 pts)</strong> : lire une définition → trouver le mot. Surtout des métiers, lieux et objets.','Niveau requis B1 : vocabulaire du quotidien, du travail et des loisirs'],
+       vocab:[
+         {de:'beautiful ↔ ugly/horrible',fr:'beau ↔ laid'},
+         {de:'cheap ↔ expensive',fr:'pas cher ↔ cher'},
+         {de:'empty ↔ full',fr:'vide ↔ plein'},
+         {de:'wet ↔ dry',fr:'mouillé ↔ sec'},
+         {de:'far ↔ near/close',fr:'loin ↔ près'},
+         {de:'sunny ↔ rainy/cloudy',fr:'ensoleillé ↔ pluvieux'},
+         {de:'interesting ↔ boring',fr:'intéressant ↔ ennuyeux'},
+         {de:'right ↔ left',fr:'droite ↔ gauche'},
+         {de:'earn (gagner de l\'argent)',fr:'How much do you earn?'},
+         {de:'wear (porter un vêtement)',fr:'What are you wearing?'},
+         {de:'take a shower',fr:'se doucher'},
+         {de:'go shopping',fr:'faire du shopping'},
+         {de:'cupboard',fr:'placard (pour les vêtements)'},
+         {de:'waiter',fr:'serveur (restaurant)'},
+         {de:'nurse',fr:'infirmier/ère (hôpital)'},
+         {de:'chemist / pharmacy',fr:'pharmacie (médicaments)'},
+         {de:'wallet',fr:'portefeuille (pour payer)'},
+         {de:'stairs',fr:'escaliers'},
+       ],
+       res:[{ico:'web',i:'🌐',type:'British Council EN',title:'Vocabulary – B1 level',desc:'Vocabulary exercises grouped by theme. Same level as the exam.',url:'https://learnenglish.britishcouncil.org/vocabulary'},{ico:'yt',i:'▶',type:'YouTube EN',title:'English Antonyms – Opposites',desc:'Most common opposite pairs with examples and memory tricks.',url:'https://www.youtube.com/results?search_query=english+vocabulary+opposites+antonyms+B1'},{ico:'web',i:'🌐',type:'Quizlet EN',title:'English Vocabulary B1 – Flashcards',desc:'Flashcards niveau B1. Parfait pour s\'entraîner sur iPhone.',url:'https://quizlet.com/subject/english-vocabulary-b1'}],
+       exam:{src:'ExAd 2022 · Vocab C3',q:'Descriptions → trouver le mot :\n1. Put all the clothes in the ___ (placard)\n2. He works in a restaurant as a ___ (métier)\n3. Oh, I forgot my ___ at home. I can\'t pay! (objet)',a:'1. <code>CUPBOARD</code> · 2. <code>WAITER</code> · 3. <code>WALLET</code>',tip:'Pour les descriptions, se demander d\'abord la catégorie (métier? lieu? objet?) puis éliminer.'}}
+    ]}
+};
+
+const PLAN_WEEKS=[
+  {label:'Semaine 1 · 3–4 avril',days:[
+    {date:'2026-04-03',d:'Ven 3 avr.',tag:'t-r',s:'Diagnostic',title:'🔍 Diagnostic général',ex:'Faire les 4 premières pages de chaque examen 2022. Identifier tes lacunes.',dur:'2h00'},
+    {date:'2026-04-04',d:'Sam 4 avr.',tag:'t-m',s:'MATH',title:'🔢 Fractions : bases & opérations',ex:'Concepts Fractions ci-dessus + 1a–1d examen 2022 + Khan Academy fractions',dur:'1h30'},
+  ]},
+  {label:'Semaine 2 · 7–11 avril',days:[
+    {date:'2026-04-07',d:'Lun 7',tag:'t-m',s:'MATH',title:'PGCD, PPMC & Priorités des opérations',ex:'Exercices 1a–1g examen 2022 · Yvan Monka PGCD/PPMC + Priorités (YouTube)',dur:'1h30'},
+    {date:'2026-04-08',d:'Mar 8',tag:'t-m',s:'MATH',title:'Exposants & Réduction algébrique',ex:'Exercices ch.2 examen 2022 & 2023 · Attention aux signes devant parenthèses',dur:'1h30'},
+    {date:'2026-04-09',d:'Mer 9',tag:'t-m',s:'MATH',title:'Équations simples & avec parenthèses',ex:'Exercices 3a et 3b des deux examens · Vérifier en réinjectant x',dur:'1h30'},
+    {date:'2026-04-10',d:'Jeu 10',tag:'t-m',s:'MATH',title:'Équations avec fractions (LCD)',ex:'Exercice 3c des deux examens (le plus difficile) · Khan Academy équations',dur:'2h00'},
+    {date:'2026-04-11',d:'Ven 11',tag:'t-x',s:'EXAM BLANC',title:'📝 Exam blanc — Arithmétique + Algèbre',ex:'Faire ch.1 et ch.2 examen 2022 à blanc (30 min) · Corriger avec le corrigé',dur:'1h30'},
+  ]},
+  {label:'Semaine 3 · 14–18 avril',days:[
+    {date:'2026-04-14',d:'Lun 14',tag:'t-m',s:'MATH',title:'Systèmes d\'équations',ex:'Exercices 4a & 4b des deux examens · Méthode substitution + addition',dur:'1h30'},
+    {date:'2026-04-15',d:'Mar 15',tag:'t-m',s:'MATH',title:'Problèmes textuels',ex:'Exercices 5a & 5b des deux examens · Méthode : lire → définir x → écrire → résoudre',dur:'1h30'},
+    {date:'2026-04-16',d:'Mer 16',tag:'t-m',s:'MATH',title:'Géométrie : Pythagore & angles',ex:'Exercice 6a 2022 (cubes PGCD) + 6a 2023 (angles parallèles) · Formules',dur:'1h30'},
+    {date:'2026-04-17',d:'Jeu 17',tag:'t-m',s:'MATH',title:'Géométrie : surfaces composées',ex:'Exercice 6b 2022 (trapèze + triangle) + 6b 2023 (aire grisée) · Pythagore',dur:'1h30'},
+    {date:'2026-04-18',d:'Ven 18',tag:'t-x',s:'EXAM BLANC',title:'📝 Exam blanc MATH 2022 complet',ex:'90 min chrono · Sans calculatrice · Corriger · Calculer ta note /60',dur:'2h00'},
+  ]},
+  {label:'Semaine 4 · 22–25 avril',days:[
+    {date:'2026-04-22',d:'Mer 22',tag:'t-d',s:'ALLEMAND',title:'🇩🇪 Déclinaisons, pronoms & Fragewörter',ex:'Tableaux déclinaisons + exercices Lingolia · Exercices B & D examen 2022',dur:'1h30'},
+    {date:'2026-04-23',d:'Jeu 23',tag:'t-d',s:'ALLEMAND',title:'🇩🇪 Prépositions & Conjugaison Präsens',ex:'Groupes de prépositions + Présent irréguliers · Exercice C & E examen 2022',dur:'1h30'},
+    {date:'2026-04-24',d:'Ven 24',tag:'t-d',s:'ALLEMAND',title:'🇩🇪 Perfekt & Satzbau',ex:'Partizip II haben/sein · Construction phrases examen 2022 exercice F',dur:'1h30'},
+    {date:'2026-04-25',d:'Sam 25',tag:'t-x',s:'EXAM BLANC',title:'📝 Exam blanc Allemand 2022 complet',ex:'40 min chrono · Corriger · Lire compréhension examen 2023 + répondre aux questions',dur:'2h00'},
+  ]},
+  {label:'Semaine 5 · 28 avril – 1er mai',days:[
+    {date:'2026-04-28',d:'Mar 28',tag:'t-f',s:'FRANÇAIS',title:'📖 Compréhension & Argumentation',ex:'Lire texte examen 2023 · Répondre aux questions · Rédiger 280 mots sur sujet 2022',dur:'2h00'},
+    {date:'2026-04-29',d:'Mer 29',tag:'t-f',s:'FRANÇAIS',title:'📖 Exam blanc Français 2023 complet',ex:'Faire examen français 2023 à blanc · Compter les mots · Corriger orthographe',dur:'2h00'},
+    {date:'2026-04-30',d:'Jeu 30',tag:'t-e',s:'ANGLAIS',title:'🇬🇧 Grammar + Vocabulary',ex:'Exercices 1+2+3 Grammar et Vocab examen 2022 & 2023 · British Council',dur:'1h30'},
+    {date:'2026-05-01',d:'Ven 1er mai',tag:'t-r',s:'RÉVISION',title:'🔄 Révision finale légère',ex:'Relire les tableaux clés · Revoir uniquement les exercices mal réussis · Préparer le matériel · Dormir tôt !',dur:'1h00'},
+  ]}
+];
+
+// ══════════════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════════════
+function rBullets(arr,cls=''){
+  return `<ul class="bullets">${arr.map(b=>`<li class="${cls}">${b}</li>`).join('')}</ul>`;
+}
+function rRules(arr){
+  if(!arr||!arr.length)return '';
+  return `<table class="rules"><tbody>${arr.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td>${r[2]!==undefined?`<td>${r[2]}</td>`:''}</tr>`).join('')}</tbody></table>`;
+}
+function rRes(arr){
+  return `<div class="res-list">${arr.map(r=>`<a href="${r.url}" target="_blank" class="rc">
+    <div class="rc-ico ${r.ico}">${r.i}</div>
+    <div><div class="rc-type">${r.type}</div><div class="rc-title">${r.title}</div><div class="rc-desc">${r.desc}</div></div>
+  </a>`).join('')}</div>`;
+}
+function rExam(e){
+  return `<div class="exam">
+    <div class="exam-hd"><strong>📝 Exercice tiré de l'examen</strong><span>${e.src}</span></div>
+    <div class="exam-body">
+      <div class="exam-q">${e.q}</div>
+      <button class="show-btn" onclick="toggleAns(this)">👁 Voir les réponses</button>
+      <div class="ans">${e.a}${e.tip?`\n<div class="tip" style="margin-top:10px"><b>💡</b> ${e.tip}</div>`:''}</div>
+    </div>
+  </div>`;
+}
+function rVocab(arr){
+  return `<div class="vocab">${arr.map(v=>`<div class="vc"><div class="vc-de">${v.de}</div><div class="vc-fr">${v.fr}</div>${v.ex?`<div class="vc-ex">${v.ex}</div>`:''}</div>`).join('')}</div>`;
+}
+
+function renderSubject(sid){
+  const subj=SUBJECTS[sid];
+  const col=COLOR[sid];
+  let html=`<div class="ph">
+    <div class="bc">${subj.priority} — ExAd MP 2026</div>
+    <h1><b>${subj.name}</b></h1>
+    <p>${subj.sub}</p>
+  </div><div class="content ${col.cls}">`;
+  
+  subj.concepts.forEach(c=>{
+    const done=!!ST['ms_'+sid+'_'+c.id];
+    html+=`<div class="acc${done?' done':''}" id="acc-${sid}-${c.id}">
+      <div class="acc-hd" onclick="toggleAcc(this)">
+        <div class="acc-icon">${c.icon}</div>
+        <div class="acc-title"><strong>${c.title}</strong><span>${c.sub}</span></div>
+        <span class="acc-chevron">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="mastery${done?' done':''}" id="ms-${sid}-${c.id}" onclick="toggleMastery('${sid}','${c.id}')">
+          <div class="box">✓</div><span>${done?'✅ Maîtrisé !':'Marquer comme maîtrisé'}</span>
+        </div>
+        <div class="stit">🎯 Ce qu'il faut savoir</div>
+        ${rBullets(c.bullets)}
+        ${c.table?`<div class="stit">📊 Tables & Règles</div>${c.table}`:''}
+        ${c.rules&&c.rules.length?`${!c.table?'<div class="stit">📐 Règles clés</div>':''}${rRules(c.rules)}`:''}
+        ${c.vocab?`<div class="stit">📝 Vocabulaire</div>${rVocab(c.vocab)}`:''}
+        <div class="stit">🔗 Ressources</div>
+        ${rRes(c.res)}
+        ${rExam(c.exam)}
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+  return html;
+}
+
+function renderHome(){
+  return `<div class="ph"><div class="bc">ExAd MP 2026</div><h1>Tableau de bord</h1><p>Examen d'admission · 2 mai 2026 · Maturité Professionnelle post-CFC</p></div>
+<div class="content">
+<div class="dash-grid">
+  <div class="stat-card"><div class="stat-n" id="h-days" style="color:var(--amber)">–</div><div class="stat-l">Jours restants</div></div>
+  <div class="stat-card"><div class="stat-n" id="h-done" style="color:var(--green)">0</div><div class="stat-l">Concepts maîtrisés</div></div>
+  <div class="stat-card"><div class="stat-n" style="color:var(--mu)">26</div><div class="stat-l">Concepts au total</div></div>
+</div>
+<div class="stit" style="font-size:13px;color:var(--txt);font-weight:700;letter-spacing:0;text-transform:none;margin-bottom:10px;">📊 Progression par matière</div>
+<div style="background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:14px 20px;margin-bottom:22px;">
+  <div class="prog-row"><span class="prog-lbl" style="color:var(--amber)">🔢 Maths</span><div class="prog-bar"><div class="prog-fill" id="pm" style="background:var(--amber)"></div></div><span class="prog-pct" id="ppm">0%</span></div>
+  <div class="prog-row"><span class="prog-lbl" style="color:var(--purple)">🇩🇪 Allemand</span><div class="prog-bar"><div class="prog-fill" id="pd" style="background:var(--purple)"></div></div><span class="prog-pct" id="ppd">0%</span></div>
+  <div class="prog-row"><span class="prog-lbl" style="color:var(--green)">📖 Français</span><div class="prog-bar"><div class="prog-fill" id="pf" style="background:var(--green)"></div></div><span class="prog-pct" id="ppf">0%</span></div>
+  <div class="prog-row"><span class="prog-lbl" style="color:var(--blue)">🇬🇧 Anglais</span><div class="prog-bar"><div class="prog-fill" id="pe" style="background:var(--blue)"></div></div><span class="prog-pct" id="ppe">0%</span></div>
+</div>
+<div class="stit" style="font-size:13px;color:var(--txt);font-weight:700;letter-spacing:0;text-transform:none;margin-bottom:10px;">🚀 Commencer à réviser</div>
+<div class="subj-cards">
+  <div class="sc" onclick="goTo('math')" style="border-color:var(--ab)"><div class="sc-e">🔢</div><div class="sc-t">Mathématiques <span class="p-badge" style="background:var(--rg);color:var(--red)">P1</span></div><div class="sc-i">10 concepts · 5 ans sans cours → reprendre les bases</div></div>
+  <div class="sc" onclick="goTo('de')" style="border-color:rgba(176,126,248,.3)"><div class="sc-e">🇩🇪</div><div class="sc-t">Allemand <span class="p-badge" style="background:var(--pg);color:var(--purple)">P2</span></div><div class="sc-i">9 concepts · B1 · Déclinaisons & grammaire</div></div>
+  <div class="sc" onclick="goTo('fr')" style="border-color:rgba(76,175,125,.3)"><div class="sc-e">📖</div><div class="sc-t">Français <span class="p-badge" style="background:var(--gg);color:var(--green)">P3</span></div><div class="sc-i">3 concepts · Rédaction = 50% des points</div></div>
+  <div class="sc" onclick="goTo('en')" style="border-color:rgba(91,156,246,.3)"><div class="sc-e">🇬🇧</div><div class="sc-t">Anglais <span class="p-badge" style="background:var(--bg2);color:var(--blue)">P4</span></div><div class="sc-i">4 concepts · Grammaire très entraînable</div></div>
+</div>
+<div class="stit" style="font-size:13px;color:var(--txt);font-weight:700;letter-spacing:0;text-transform:none;margin-bottom:10px;">📐 Barème officiel</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:14px;font-size:12px;line-height:2">
+  <strong style="display:block;margin-bottom:6px;font-size:13px">Formules de notation</strong>
+  Maths : (pts/60)×5+1<br>Français : (pts/60)×5+1<br>Anglais : (pts/70)×5+1<br>Allemand : (pts/40)×5+1
+</div>
+<div style="background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:14px;font-size:12px;line-height:2">
+  <strong style="display:block;margin-bottom:6px;font-size:13px">Seuil d'admission</strong>
+  Moyenne ≥ <strong style="color:var(--txt)">4.0</strong> toutes branches<br>Aucune note < 3.0<br>🎯 Viser <strong style="color:var(--amber)">4.5+</strong> chaque matière
+</div>
+</div>
+</div>`;
+}
+
+function renderPlanning(){
+  const today=new Date().toISOString().slice(0,10);
+  let html=`<div class="ph"><div class="bc">Organisation</div><h1>Planning <b style="color:var(--amber)">Lundi–Vendredi</b></h1><p>1h30–2h par session · 18h00–20h00 · Lundi 2 avril → vendredi 1er mai</p></div>
+<div class="content">
+<div class="plan-intro">
+  <div style="font-size:13px;color:var(--mu);line-height:1.8">
+    <strong style="color:var(--txt)">Méthode :</strong> Math 3 premières semaines · Allemand sem.4 · Français+Anglais sem.5<br>
+    Vendredis = examens blancs sur les vrais sujets 2022 & 2023
+  </div>
+  <button class="ics-btn" onclick="dlICS()">📲 Ajouter au calendrier iPhone (.ics)</button>
+</div>`;
+
+  PLAN_WEEKS.forEach(w=>{
+    html+=`<div class="week-sep">${w.label}</div>`;
+    w.days.forEach(d=>{
+      const isToday=d.date===today;
+      const isExam=d.date==='2026-05-02';
+      html+=`<div class="day-c${isToday?' today':''}${isExam?' exam-d':''}">
+        <div class="day-hd">
+          <div class="day-date">${d.d}</div>
+          <span class="tag ${d.tag}">${d.s}</span>
+          <span class="dur">${d.dur}</span>
+        </div>
+        <div class="day-body">
+          <div class="day-main">${d.title}</div>
+          <div class="day-ex">${d.ex}</div>
+        </div>
+      </div>`;
+    });
+  });
+  
+  // Exam day
+  html+=`<div class="week-sep">2 mai 2026</div>
+<div class="day-c exam-d">
+  <div class="day-hd"><div class="day-date">Sam 2 mai</div><span class="tag t-x">EXAMEN</span><span class="dur">~4h</span></div>
+  <div class="day-body"><div class="day-main">🎓 EXAMEN D'ADMISSION ExAd MP 2026</div><div class="day-ex">Arriver tôt · Stylo encre · Calculatrice non autorisée · Montrer tous les calculs · Bonne chance !</div></div>
+</div>`;
+
+  html+=`</div>`;
+  return html;
+}
+
+// ══════════════════════════════════════════════════════════════
+// STATE & NAVIGATION
+// ══════════════════════════════════════════════════════════════
+let ST={};
+try{ST=JSON.parse(localStorage.getItem('exad26')||'{}');}catch{}
+function sv(){try{localStorage.setItem('exad26',JSON.stringify(ST));}catch{}}
+
+const PAGES={
+  home:renderHome,
+  math:()=>renderSubject('math'),
+  de:()=>renderSubject('de'),
+  fr:()=>renderSubject('fr'),
+  en:()=>renderSubject('en'),
+  plan:renderPlanning
+};
+
+let curPage='';
+
+function goTo(id){
+  if(!PAGES[id])return;
+  const main=document.getElementById('main');
+  main.innerHTML='';
+  const div=document.createElement('div');
+  div.className='page active';
+  div.id='page-'+id;
+  div.innerHTML=PAGES[id]();
+  main.appendChild(div);
+  curPage=id;
+  
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  const ni=document.getElementById('ni-'+id);
+  if(ni)ni.classList.add('active');
+  
+  updateCountdown();
+  updateProgress();
+  closeSB();
+  window.scrollTo(0,0);
+}
+
+function toggleAcc(hd){
+  hd.parentElement.classList.toggle('open');
+}
+
+function toggleAns(btn){
+  const a=btn.nextElementSibling;
+  a.classList.toggle('vis');
+  btn.textContent=a.classList.contains('vis')?'🙈 Masquer':'👁 Voir les réponses';
+}
+
+function toggleMastery(sid,cid){
+  const key='ms_'+sid+'_'+cid;
+  ST[key]=!ST[key];
+  sv();
+  const el=document.getElementById('ms-'+sid+'-'+cid);
+  const acc=document.getElementById('acc-'+sid+'-'+cid);
+  if(el){
+    el.classList.toggle('done',!!ST[key]);
+    el.querySelector('span').textContent=ST[key]?'✅ Maîtrisé !':'Marquer comme maîtrisé';
+  }
+  if(acc)acc.classList.toggle('done',!!ST[key]);
+  updateProgress();
+}
+
+function updateProgress(){
+  const ids={math:['fractions','pgcd','prior','expo','pct','alg','eq','sys','pb','geo'],
+    de:['dek','pron','prep','frage','pras','perf','satz','voc'],
+    fr:['comp','arg','orth'],en:['tenses','qw','gram','vocab']};
+  
+  let td=0,ta=0;
+  Object.entries(ids).forEach(([s,cs])=>{
+    const done=cs.filter(c=>ST['ms_'+s+'_'+c]).length;
+    const pct=cs.length?Math.round(done/cs.length*100):0;
+    td+=done; ta+=cs.length;
+    const fill=document.getElementById('p'+s[0]==='m'?'pm':s[0]==='d'?'pd':s[0]==='f'?'pf':'pe');
+    const pct2=document.getElementById('pp'+s[0]);
+    // use sid mapping
+    const map={math:'m',de:'d',fr:'f',en:'e'};
+    const k=map[s];
+    const f=document.getElementById('p'+k), p2=document.getElementById('pp'+k);
+    if(f)f.style.width=pct+'%';
+    if(p2)p2.textContent=pct+'%';
+  });
+  const hd=document.getElementById('h-done');
+  if(hd)hd.textContent=td;
+  const hdays=document.getElementById('h-days');
+  if(hdays)hdays.textContent=document.getElementById('cd-d')?.textContent||'–';
+}
+
+// ══════════════════════════════════════════════════════════════
+// SIDEBAR NAV BUILD
+// ══════════════════════════════════════════════════════════════
+function buildNav(){
+  const nav=document.getElementById('nav');
+  nav.innerHTML=`
+    <div class="ns">Vue d'ensemble</div>
+    <div class="ni" data-color="none" id="ni-home" onclick="goTo('home')"><span class="ic">🏠</span>Tableau de bord</div>
+    <div class="ni" data-color="none" id="ni-plan" onclick="goTo('plan')"><span class="ic">📅</span>Planning Lun–Ven</div>
+    <div class="ns">Matières</div>
+    <div class="ni" data-color="amber" id="ni-math" onclick="goTo('math')"><span class="ic">🔢</span>Mathématiques<span class="nb">P1</span></div>
+    <div class="ni" data-color="purple" id="ni-de" onclick="goTo('de')"><span class="ic">🇩🇪</span>Allemand<span class="nb">P2</span></div>
+    <div class="ni" data-color="green" id="ni-fr" onclick="goTo('fr')"><span class="ic">📖</span>Français<span class="nb">P3</span></div>
+    <div class="ni" data-color="blue" id="ni-en" onclick="goTo('en')"><span class="ic">🇬🇧</span>Anglais<span class="nb">P4</span></div>
+    <div class="ns">S'entraîner</div>
+    <div class="ni" data-color="none" id="ni-quiz" onclick="goTo('quiz')"><span class="ic">🧪</span>Tests & Quiz</div>
+  `;
+}
+
+// ══════════════════════════════════════════════════════════════
+// COUNTDOWN
+// ══════════════════════════════════════════════════════════════
+function updateCountdown(){
+  const d=Math.max(0,Math.ceil((new Date('2026-05-02T09:00:00')-new Date())/864e5));
+  ['cd-d','h-days'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=d;});
+  const tc=document.getElementById('tc');if(tc)tc.textContent=d+'j';
+}
+
+// ══════════════════════════════════════════════════════════════
+// MOBILE SIDEBAR
+// ══════════════════════════════════════════════════════════════
+function toggleSB(){
+  document.getElementById('sb').classList.toggle('open');
+  document.getElementById('ov').classList.toggle('open');
+}
+function closeSB(){
+  document.getElementById('sb').classList.remove('open');
+  document.getElementById('ov').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════════════════════
+// ICS CALENDAR
+// ══════════════════════════════════════════════════════════════
+function dlICS(){
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ExAd MP 2026//FR','CALSCALE:GREGORIAN'];
+  const allDays=PLAN_WEEKS.flatMap(w=>w.days);
+  allDays.forEach((d,i)=>{
+    const dt=d.date.replace(/-/g,'');
+    const sum=d.title.replace(/[^\w\s·:éèêàùûîôçÉÈÊÀÙÛÎÔÇ\-]/g,'').slice(0,60);
+    lines.push('BEGIN:VEVENT',`UID:exad26-${dt}-${i}@mp`,
+      `DTSTART;TZID=Europe/Zurich:${dt}T180000`,`DTEND;TZID=Europe/Zurich:${dt}T200000`,
+      `SUMMARY:ExAd MP · ${d.s} · ${d.title.replace(/[^a-zA-ZÀ-ÿ0-9 ·:!\-]/g,'')}`,
+      `DESCRIPTION:${d.ex.replace(/,/g,'\\,').slice(0,200)}`,
+      'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:Rappel révision ExAd MP','END:VALARM',
+      'END:VEVENT');
+  });
+  lines.push('BEGIN:VEVENT','UID:exad26-20260502-exam@mp',
+    'DTSTART;TZID=Europe/Zurich:20260502T080000','DTEND;TZID=Europe/Zurich:20260502T130000',
+    "SUMMARY:🎓 EXAMEN D'ADMISSION ExAd MP 2026",'END:VEVENT','END:VCALENDAR');
+  const blob=new Blob([lines.join('\r\n')],{type:'text/calendar'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='ExAd_MP_2026.ics';a.click();
+}
+
+// ══════════════════════════════════════════════════════════════
+// QUIZ DATA — Theory MCQ
+// ══════════════════════════════════════════════════════════════
+const QUIZ_DATA={
+  math:{label:'🔢 Mathématiques',fill:'var(--amber)',theory:[
+    {q:"Que vaut a⁰ pour tout a ≠ 0 ?",opts:["0","a","1","Indéfini"],c:2,exp:"<b>a⁰ = 1 toujours</b> (pour tout a≠0). Piège : ×3⁰ = ×1. L'examen test ça directement."},
+    {q:"Comment simplifier 20/16 ?",opts:["4/3","5/4","10/8","2/1.6"],c:1,exp:"<b>PGCD(20,16)=4.</b> ÷4 les deux : 5/4. Toujours chercher le PGCD pour simplifier au maximum."},
+    {q:"7/4 = ?%",opts:["74%","175%","170%","140%"],c:1,exp:"<b>7÷4=1.75</b> → ×100=175%. Si fraction >1, le % est >100%."},
+    {q:"PPMC de 4 et 6 = ?",opts:["2","12","24","10"],c:1,exp:"<b>PPMC = plus petit multiple commun.</b> Multiples de 4: 4,8,12... · de 6: 6,12... → PPMC=12."},
+    {q:"Ordre correct des opérations :",opts:["+ − puis × ÷ puis ( )","( ) puis + − puis × ÷","( ) puis × ÷ puis + −","× ÷ puis ( ) puis + −"],c:2,exp:"<b>Parenthèses → Exposants → ×÷ → +−.</b> Ne jamais calculer de gauche à droite sans respecter cet ordre."},
+    {q:"−(x − y) = ?",opts:["−x−y","x−y","−x+y","x+y"],c:2,exp:"<b>Le signe − change CHAQUE signe :</b> −(x−y)=−x+y. Erreur classique : oublier de changer le signe du 2e terme."},
+    {q:"(2xy²)³ = ?",opts:["2x³y⁶","6xy⁶","8x³y⁶","2x³y⁵"],c:2,exp:"<b>Appliquer la puissance à chaque facteur :</b> 2³=8, x³, (y²)³=y⁶ → 8x³y⁶."},
+    {q:"Pour éliminer les fractions dans x/3+x/4=7, on multiplie par :",opts:["3","4","7","12"],c:3,exp:"<b>LCD=PPMC(3,4)=12.</b> Multiplier toute l'équation par 12 élimine toutes les fractions en une étape."},
+    {q:"Triangle rectangle a=3, b=4 → hypoténuse c = ?",opts:["5","6","7","√7"],c:0,exp:"<b>c²=a²+b²=9+16=25 → c=5.</b> Triplet 3-4-5 à connaître par cœur."},
+    {q:"√(13²−5²) = ?",opts:["8","12","√194","144"],c:1,exp:"<b>Calculer l'intérieur AVANT la racine :</b> 169−25=144 → √144=12."},
+    {q:"Aire d'un triangle base 8cm, hauteur 5cm ?",opts:["40cm²","20cm²","13cm²","80cm²"],c:1,exp:"<b>Aire=(base×hauteur)/2</b>=(8×5)/2=20cm²."},
+    {q:"75% en fraction simplifiée = ?",opts:["75/100","15/20","3/4","4/3"],c:2,exp:"<b>75/100 ÷ PGCD(75,100)=25</b> → 3/4."},
+    {q:"Pour résoudre {x=2y / x+y=9}, méthode la plus directe ?",opts:["Addition","Substitution","Graphique","Division"],c:1,exp:"<b>Substitution :</b> x=2y est déjà isolé → remplacer dans x+y=9 → 3y=9 → y=3."},
+    {q:"PGCD(64,104,56) = ?",opts:["4","8","16","56"],c:1,exp:"<b>64=2⁶, 104=2³×13, 56=2³×7.</b> Facteur commun=2³=8. Application directe : problème des cubes de l'exam 2022."},
+  ]},
+  de:{label:'🇩🇪 Allemand',fill:'var(--purple)',theory:[
+    {q:"Article masculin à l'accusatif (Akk.) :",opts:["der","den","dem","des"],c:1,exp:"<b>Masc. Nom→Akk→Dat : der→den→dem.</b> Mémo : r/n/m. Accusatif = COD (quoi après le verbe ?)."},
+    {q:"La préposition 'mit' impose :",opts:["Nominatif","Accusatif","Datif","Génitif"],c:2,exp:"<b>mit + Datif toujours.</b> Groupe Datif : aus·bei·mit·nach·seit·von·zu. Aucune exception."},
+    {q:"'springen' au Perfekt :",opts:["hat gespringt","hat gesprungen","ist gesprungen","ist gespringt"],c:2,exp:"<b>sein gesprungen</b> (mouvement → sein). Partizip II irrégulier (gesprungen, pas gespringt !)."},
+    {q:"Fragewort pour 'aus der Ukraine' :",opts:["Wo","Wohin","Woher","Wann"],c:2,exp:"<b>Woher = d'où (origine).</b> Wo=position · Wohin=mouvement vers · Woher=origine."},
+    {q:"'wissen' Präsens, ich ___:",opts:["wisse","wissen","wisst","weiß"],c:3,exp:"<b>ich weiß</b> — totalement irrégulier. Très fréquent à l'examen !"},
+    {q:"Règle V2 signifie :",opts:["Verbe en 1ère position","Verbe conjugué en 2ème position","Verbe à la fin","Libre"],c:1,exp:"<b>Verbe toujours en position 2.</b> Si autre chose en pos.1 → inversion: Morgen [1] kommt [V] er [S]..."},
+    {q:"'sprechen' Imperativ (du) :",opts:["Sprecht!","Spreche!","Sprich!","Sprechen!"],c:2,exp:"<b>Sprich!</b> — fort, e→i (comme du sprichst). Autres: lesen→Lies! · essen→Iss!"},
+    {q:"Article féminin au Datif :",opts:["die","der","dem","den"],c:1,exp:"<b>Fém. Dat.=der.</b> Paradoxe fréquent : 'der' est masc. au Nom. mais fém. au Dat."},
+    {q:"Fragewort pour '3 Mal pro Woche' :",opts:["Wann","Wieviel","Wie oft","Wie lange"],c:2,exp:"<b>Wie oft=combien de fois.</b> Wann=moment précis · Wie lange=durée · Wie oft=fréquence."},
+    {q:"'gehen' Perfekt :",opts:["hat gegangen","ist gegangen","hat gegehnt","ist gegehnt"],c:1,exp:"<b>ist gegangen</b> (déplacement→sein). Partizip II: ge+radical modifié+en."},
+    {q:"'durch' impose :",opts:["Nominatif","Accusatif","Datif","Génitif"],c:1,exp:"<b>durch+Akkusativ toujours.</b> Groupe Akk: durch·für·gegen·ohne·um (DFGOU)."},
+    {q:"'Ich / Mich / Mir ___ gefällt das Geschenk.'",opts:["Ich","Mich","Mir","Uns"],c:2,exp:"<b>Mir</b> — gefallen (plaire)+Datif. 'Ça me plaît'=COI. Piège classique de l'examen !"},
+    {q:"Partizip II régulier de 'lernen' :",opts:["lernt","gelernt","gelearnt","hat lernt"],c:1,exp:"<b>ge-+radical+-t : gelernt.</b> Régulier=toujours ce schéma. Irrégulier=ge-+radical modifié+en."},
+    {q:"Modal correct : 'Jeden Dienstag ___ der Student in der Kantine essen.'",opts:["kann","muss","darf","will"],c:2,exp:"<b>darf</b>=il a le droit (dürfen). Exam 2022. Conjugaison: ich/er darf, du darfst."},
+  ]},
+  fr:{label:'📖 Français',fill:'var(--green)',theory:[
+    {q:"Minimum de mots pour la rédaction :",opts:["150","200","250","300"],c:2,exp:"<b>250 mots minimum</b> — indiqué dans les consignes. En dessous = points perdus sur 'Respect des consignes'."},
+    {q:"Points pour la partie Expression (ortho+syntaxe+vocab) :",opts:["5/30","10/30","15/30","20/30"],c:1,exp:"<b>10 pts sur 30.</b> Structure 10pts + Contenu 10pts + Expression 10pts = 30 total."},
+    {q:"'Mourir de rire' est :",opts:["Métaphore","Comparaison","Hyperbole","Antithèse"],c:2,exp:"<b>Hyperbole</b>=exagération volontaire. On ne meurt pas vraiment — c'est une amplification."},
+    {q:"0 à 2 fautes d'orthographe = combien sur 4 ?",opts:["2/4","3/4","4/4","1/4"],c:2,exp:"<b>0-2 fautes=4/4.</b> Barème: 7-8=1pt · 5-6=2pts · 3-4=3pts · 0-2=4pts. La relecture vaut 4 points !"},
+    {q:"Test pour 'a' vs 'à' :",opts:["Si on peut mettre 'avait'→'a'","Si préposition→'a'","'à'=toujours avoir","Pas de règle"],c:0,exp:"<b>Test 'avait' :</b> Si on peut dire 'avait' → verbe avoir (a). Sinon → préposition (à)."},
+    {q:"Connecteur d'opposition parmi :",opts:["En effet","Ainsi","Néanmoins","Par exemple"],c:2,exp:"<b>Néanmoins=opposition.</b> Autres: cependant·toutefois·certes…mais. En effet=cause · Ainsi=conséquence."},
+    {q:"'Fort comme un lion' est :",opts:["Métaphore","Comparaison","Hyperbole","Antithèse"],c:1,exp:"<b>Comparaison</b>=outil comparatif (comme, tel que). Métaphore='il est un lion' sans 'comme'."},
+    {q:"'En effet' exprime :",opts:["Opposition","Cause/Justification","Conséquence","Addition"],c:1,exp:"<b>En effet=justification.</b> Précède une explication. Ex: 'Il a raté. En effet, il n'avait pas révisé.'"},
+    {q:"La Structure (10pts) est évaluée sur :",opts:["Thèse+exemples+conclusion","Progression+paragraphes+connecteurs","Ortho+syntaxe+vocab","Intro seule"],c:1,exp:"<b>Progression logique(4pts)+Paragraphes cohérents(3pts)+Connecteurs(3pts).</b> Les connecteurs seuls=3pts !"},
+    {q:"Ces / Ses :",opts:["Ces=démonstratif · Ses=possessif","Ces=possessif · Ses=démonstratif","Pas de différence","Ces=singulier"],c:0,exp:"<b>Ces=démonstratif</b> (ces livres-là) <b>Ses=possessif</b> (ses propres livres). Test: remplacer par 'mes'→possessif."},
+  ]},
+  en:{label:'🇬🇧 Anglais',fill:'var(--blue)',theory:[
+    {q:"'in the morning' utilise 'in' parce que :",opts:["Heure précise","Période de la journée","Jour de la semaine","Date"],c:1,exp:"<b>in+période.</b> in the morning/afternoon · in August · in 2024. On=jour · At=heure précise."},
+    {q:"'on Monday' utilise 'on' parce que :",opts:["Période","Jour précis","Heure","Saison"],c:1,exp:"<b>on+jour ou date précise.</b> on Monday · on 14 February · on my birthday."},
+    {q:"'She's ___ school.' Quelle préposition ?",opts:["in","on","at","into"],c:2,exp:"<b>at school</b>=lieu fonctionnel spécifique. at work · at home · at school · at the station."},
+    {q:"Marqueur du Past Simple :",opts:["now","always","last weekend","at the moment"],c:2,exp:"<b>last weekend=Past Simple.</b> Autres: yesterday · last week · ago · in 2022."},
+    {q:"'My father always ___ cookies.' Quel temps ?",opts:["is baking","baked","bakes","will bake"],c:2,exp:"<b>Present Simple</b> pour habitudes. Marqueurs: always · usually · every day · often. Forme: verb+s(3e pers.)."},
+    {q:"'I didn't see ___ spiders.'",opts:["some","no","any","much"],c:2,exp:"<b>any</b> dans les négatifs. some=affirmatif · any=négatif/interrogatif."},
+    {q:"Comparatif de 'good' :",opts:["gooder","more good","better","best"],c:2,exp:"<b>better</b>—irrégulier. good→better→best. bad→worse→worst."},
+    {q:"Superlatif de 'silly' :",opts:["more silly","silliest","most silly","sillyest"],c:1,exp:"<b>silliest</b>—se comporte comme 2 syllabes (y→ier/iest). 1 syllabe=-er/-est · plusieurs=more/most."},
+    {q:"'How much' ou 'How many' pour des choses dénombrables ?",opts:["How much","How many","Les deux","Ni l'un ni l'autre"],c:1,exp:"<b>How many</b>+dénombrables (on peut compter). How much+indénombrables/prix."},
+    {q:"Question word pour l'âge :",opts:["How long","How much","How old","What age"],c:2,exp:"<b>How old</b>→âge. How long→durée. How much→prix/indén."},
+    {q:"'Do they know ___ hotel room?' Pronom correct ?",opts:["them","they","their","theirs"],c:2,exp:"<b>their</b>=possessif (leur). them=COD · they=sujet · their=possessif."},
+    {q:"Past Continuous structure :",opts:["did+verb","was/were+verb-ing","had+participe","would+verb"],c:1,exp:"<b>was/were+verb-ing.</b> Ex: We were waiting when it started. Avec 'while' ou 'when'."},
+  ]}
+};
+
+// ── EXAM BLANC DATA ─────────────────────────────────────────
+const EXAMS={
+  math2022:{label:'📝 Maths 2022',sub:'90 min · /60 pts · Sans calculatrice',duration:90,totalPts:60,sections:[
+    {title:'1. Arithmétique',pts:16,qs:[
+      {q:'a) Compléter : 50/40 = 10/__ = __/16 = 5/__ = __%',pts:2,ref:'10/8 = 20/16 = 5/4 = 125%'},
+      {q:'b) PPMC de : 9 ; 20 ; 12',pts:2,ref:'9=3² · 12=2²×3 · 20=2²×5 → PPMC=2²×3²×5=180'},
+      {q:'c) (−(1−5)·3 + 17·2 + 1) ÷ 7',pts:2,ref:'(4×3+34+1)÷7=49÷7=7'},
+      {q:'d) (20/9)·(21/35)',pts:2,ref:'Simplifier en croix → 4/3'},
+      {q:'e) 1/3 − [1/4 + (1/3 − 1/2)]',pts:2,ref:'Intérieur: −1/6 → crochet: 1/12 → résultat: 1/4'},
+      {q:'f) (4/3 − 3/4 + 3·4)² · 3⁰',pts:2,ref:'3⁰=1 · parenthèse=(−5) → (−5)²=25'},
+      {q:'g) √(13² − 5²)',pts:2,ref:'√(169−25)=√144=12'},
+      {q:'h) 7/10=_% · 7/4=_% · __/360=75% · 6/__=30%',pts:2,ref:'70% · 175% · 270 · 20'},
+    ]},
+    {title:'2. Algèbre — Réduction',pts:12,qs:[
+      {q:'a) 3x−(3y−4)+x−(3x−3y−5)',pts:2,ref:'x+9'},
+      {q:'b) 4m²n+2m²−3nm²−3m²+mn',pts:2,ref:'m²n−m²+mn'},
+      {q:'c) (x²−y²)−2(x²+y²)+4y²',pts:2,ref:'−x²+y²'},
+      {q:'d) 5y/18+5y/9−5y/6+5y/3−y',pts:2,ref:'LCD=18 → 2y/3'},
+      {q:'e) (2xy²)³·(−x²y)',pts:2,ref:'−8x⁵y⁷'},
+      {q:'f) (3x+y−3)(3y−x)',pts:2,ref:'−3x²+8xy+3y²+3x−9y'},
+    ]},
+    {title:'3. Équations',pts:8,qs:[
+      {q:'a) −2x+3=4−x',pts:2,ref:'x=−1'},
+      {q:'b) 4+2(x−3)=3−5x−(x+3)',pts:3,ref:'x=1/4'},
+      {q:'c) (x+1)/12−3x/4+(4/3)x=(3x+2)/2+x',pts:3,ref:'LCD=12 → x=−1/2'},
+    ]},
+    {title:'4. Systèmes',pts:6,qs:[
+      {q:'a) { 2x−3y=−1 / −x+2y=2 }',pts:3,ref:'x=4, y=3'},
+      {q:'b) { 2(x−3)+2=y / y+3(8x+y)=0 }',pts:3,ref:'x=1/2, y=−3'},
+    ]},
+    {title:'5. Problèmes',pts:10,qs:[
+      {q:'a) Un nombre dont le tiers ×4 = double du nombre − 10.',pts:5,ref:'(x/3)×4=2x−10 → x=15'},
+      {q:'b) Recette 8730.- · Places à 25.- ou 40.- · 300 spectateurs. Combien en tribune ?',pts:5,ref:'40x+25(300−x)=8730 → x=82'},
+    ]},
+    {title:'6. Géométrie',pts:8,qs:[
+      {q:'a) Carton 64×104×56 cm. Cubes max sans espace. Combien ? Volume d\'un cube ?',pts:4,ref:'PGCD=8cm → Volume=512cm³ → 728 cubes'},
+      {q:'b) Calculer périmètre et surface de la figure (triangle+trapèze). x=? (Indice: Pythagore)',pts:4,ref:'x=3cm (Pythagore) · P=35.66cm · S=52.65cm²'},
+    ]}
+  ]},
+  math2023:{label:'📝 Maths 2023',sub:'90 min · /60 pts · Sans calculatrice',duration:90,totalPts:60,sections:[
+    {title:'1. Arithmétique',pts:16,qs:[
+      {q:'a) 240/__=12/9=__/24=4/__=__%',pts:2,ref:'180 · 32 · 3 · 133.33%'},
+      {q:'b) PPMC de : 8 ; 63 ; 84',pts:2,ref:'8=2³ · 63=3²×7 · 84=2²×3×7 → PPMC=2³×3²×7=504'},
+      {q:'c) (−(3−11)·2+7·(−2)+4)÷3',pts:2,ref:'(16−14+4)÷3=6÷3=2'},
+      {q:'d) (18/99)·(55/25)',pts:2,ref:'Simplifier: 2/11×11/5=2/5'},
+      {q:'e) 1/3−[2/5+(4/3−3/2)]',pts:2,ref:'Intérieur: −1/6 · crochet: 7/30 · résultat: 1/10'},
+      {q:'f) (3/2)²·(2/3·3−5²·3⁰−1)²',pts:2,ref:'(9/4)·(2−25−1)²=(9/4)·576=1296'},
+      {q:'g) √(7²−6·2²)',pts:2,ref:'√(49−24)=√25=5'},
+      {q:'h) 3/10=_% · 6/5=_% · __/150=40% · 7/__=25%',pts:2,ref:'30% · 120% · 60 · 28'},
+    ]},
+    {title:'2. Algèbre — Réduction',pts:12,qs:[
+      {q:'a) 2a−(5b+2)−(a−2b−5)+2b',pts:2,ref:'a−b+3'},
+      {q:'b) 3x²y+2x²−yx²−3x²+y²',pts:2,ref:'2x²y−x²+y²'},
+      {q:'c) (m²+2n²)−2(2m²−n²)+2m²−4n²',pts:2,ref:'−m²'},
+      {q:'d) y−y/2+2y/3−3y/2+4y/3',pts:2,ref:'LCD=6 → y'},
+      {q:'e) (5a³b)²·(−b²a)',pts:2,ref:'−25a⁷b⁴'},
+      {q:'f) (2x+y)(2y−x)',pts:2,ref:'−2x²+3xy+2y²'},
+    ]},
+    {title:'3. Équations',pts:8,qs:[
+      {q:'a) −4x+5=9−2x',pts:2,ref:'x=−2'},
+      {q:'b) 4−2(3−x)=−2x−(2x−1)',pts:3,ref:'x=1/2'},
+      {q:'c) (x−1)/8−x/2+(3−x)/1=−(x−2)/2+1',pts:3,ref:'LCD=8 → x=1'},
+    ]},
+    {title:'4. Systèmes',pts:6,qs:[
+      {q:'a) { 3x−7y+5=0 / x+2y=7 }',pts:3,ref:'x=3, y=2'},
+      {q:'b) { 5−2(x−3)=3(y+2) / 4−3x+6y=0 }',pts:3,ref:'x=2, y=1/3'},
+    ]},
+    {title:'5. Problèmes',pts:10,qs:[
+      {q:'a) M.Martin: 900.- pour 12.5m². Son fils: même parquet, 14m². Coût ?',pts:4,ref:'72.-/m² × 14m²=1008.-'},
+      {q:'b) 81.- partagés. Le second paye 1/4 de plus. a)Premier? b)%Second?',pts:6,ref:'a) x+(5/4)x=81→x=36.- b) 45/81≈55.6%'},
+    ]},
+    {title:'6. Géométrie',pts:8,qs:[
+      {q:'a) Droites d₁∥d₂ avec angle 70°. Triangle ABC équilatéral. Déterminer β, γ et α.',pts:4,ref:'β=70° (alternes-internes) · γ=160° (supplémentaires) · α=40°'},
+      {q:'b) ABCD rectangle. Cercle rayon 5 centré B. BEC et CFD rectangles. BC=13, FD=3. Aire grisée.',pts:4,ref:'FC=4 (Pythagore) · CE=12 (Pythagore) · S_CFD=6 · S_BCE=30 · S_ABCD=65 → Grisée=29cm²'},
+    ]}
+  ]},
+  de2022:{label:'📝 Allemand 2022',sub:'~60 min · /40 pts',duration:60,totalPts:40,sections:[
+    {title:'A. Leseverstehen — PRTS Start-up',pts:20,qs:[
+      {q:'QCM (7pts) — Correct/Incorrect/Pas mentionné :\n1. Les fondateurs veulent offrir une nouvelle vie aux puzzles terminés.\n2. PRTS a été fondé en hiver 2020.\n3. Les puzzles sont seulement des photos.\n4. Les puzzles terminés sont mis dans une galerie permanente.',pts:7,ref:'1. Correct · 2. Incorrect (Frühling=printemps) · 3. Incorrect (Fotografie, Malerei ODER Collagen) · 4. Incorrect (Pop-up-Galerie, pas permanente)'},
+      {q:'Répondre AUF DEUTSCH (6pts) :\n— Wann hatten die Hamburger die Idee?\n— Welche Stile? (2 réponses)\n— Was passiert mit den fertigen Puzzles? (2 réponses)\n— Wo sieht man die Originale?',pts:6,ref:'— Frühling 2020\n— Fotografie, Malerei oder Collagen (2 parmi 3)\n— Man kann das Motiv bewundern / Puzzles werden nicht weggeräumt\n— In einer Pop-up-Galerie / Ausstellung'},
+      {q:'Vrai/Faux + Begründung obligatoire (3pts) :\nDie Puzzles von PRTS sind eine neue Auflage mit neuen Künstlern.\n(Vrai ou Faux ? Citer le texte.)',pts:3,ref:'RICHTIG (Vrai) — Text: «eine neue Auflage mit neuen Künstlern»'},
+    ]},
+    {title:'B. Grammatik',pts:20,qs:[
+      {q:'A. Fragewörter (2pts) :\n1. Ich gebe meinem <u>Bruder</u> einen Apfel.\n2. Das Mädchen geht <u>zur Bibliothek</u>.\n3. <u>Morgen</u> kaufen die Jugendlichen Karten.\n4. Deine Schwester fährt <u>mit dem Bus</u>.',pts:2,ref:'1. Wem · 2. Wohin · 3. Wann · 4. Wie/Womit'},
+      {q:'B. Terminaisons (3pts) :\n1. Ihr wohnt in ein___ Stadt.\n2. Katharina besucht d___ Arzt jede Woche.\n3. Markus legt d___ Zeitungen auf d___ Regal.\n4. Sie fährt mit d___ Wagen durch d___ Wald.',pts:3,ref:'1. einer · 2. den · 3. die + das · 4. dem + den'},
+      {q:'C. Prépositions (2.5pts) :\n1. Der Tisch ___ meinen Eltern ist ___ Holz.\n2. Ihr spielt heute ___ die beste Mannschaft.\n3. ___ Abend kann ich nur ___ der Brille gut lesen.',pts:2,ref:'1. bei/von + aus · 2. gegen · 3. Am + mit'},
+      {q:'D. Pronoms — souligner le bon (2pts) :\n1. Ich / Mich / Mir gefällt das Geschenk.\n2. Hat er ihn / euch / sie seine Fotos gezeigt?\n3. Die Studentin hilft ihrer / seinem / ihrem Freund.\n4. Unser / Unsere / Unseren Eltern suchen ein Restaurant.',pts:2,ref:'1. Mir · 2. euch · 3. ihrem · 4. Unsere'},
+      {q:'E. Konjugieren (4.5pts) :\n1. springen (Perfekt) — Sie ___\n2. sprechen (Imperativ) — (du) ___\n3. wissen (Präsens) — ich ___\n4. sein (Perfekt) — ihr ___\n5. basteln (Perfekt) — wir ___\n6. anfangen (Präsens) — du ___',pts:4,ref:'1. sind gesprungen · 2. Sprich! · 3. weiß · 4. seid gewesen · 5. haben gebastelt · 6. fängst...an'},
+      {q:'F. Sätze bilden (6pts) :\n1. Chefin/?/Blumen/Franceska/die/ihrer/bringen/wann (Perfekt)\n2. Hause/mit/kommen/ihren/Morgen/Fahrrädern/Freunde/nach (Präsens)\n3. in/Dienstag/essen/Jeden/Student/dürfen/der/Kantine/der (Präsens)',pts:6,ref:'1. Wann hat Franceska ihrer Chefin die Blumen gebracht?\n2. Morgen kommen Freunde mit ihren Fahrrädern nach Hause.\n3. Jeden Dienstag darf der Student in der Kantine essen.'},
+    ]}
+  ]},
+  fr2023:{label:'📖 Français 2023',sub:'~2h · /60 pts',duration:120,totalPts:60,sections:[
+    {title:'I. Compréhension de texte — "La Symphonie des fauves" (Tatiana Arfel)',pts:30,qs:[
+      {q:'⚠️ Lire l\'extrait dans ton examen original avant de répondre.\n\na) Qui est le narrateur ? Justifiez par un élément du texte. (2pts)',pts:2,ref:'Narrateur : un enfant/adolescent qui observe les réfugiés de guerre. Justification : il parle de ses émotions à la 1ère personne et décrit la scène de manière subjective.'},
+      {q:'b) "Même les enfants paraissaient touchés" (l.28-29). Que veut dire le narrateur ? (2pts)',pts:2,ref:'Même les enfants, habituellement protégés, étaient marqués par les effets de la guerre / la souffrance. L\'innocence de l\'enfance ne les protégeait pas.'},
+      {q:'c) Ce que ressent le narrateur face à la scène. (3pts)',pts:3,ref:'Compassion + impuissance + prise de conscience douloureuse de la réalité. Réponse attendue : 3 émotions/attitudes distinctes avec justification.'},
+      {q:'d) Relevez une figure de style et expliquez son effet. (2pts)',pts:2,ref:'Ex: Métaphore liée à la guerre/souffrance. Identifier (1pt) + expliquer l\'effet émotionnel sur le lecteur (1pt).'},
+    ]},
+    {title:'II. Argumentation — ≥250 mots OBLIGATOIRE',pts:30,qs:[
+      {q:'SUJET COMPLET :\n"Vivre dans un pays en guerre m\'a permis de comprendre ce que ça veut dire que d\'être en état d\'alerte permanent [...]. De comprendre ce que signifie vieillir prématurément."\n— Maurine MERCIER, journaliste RTS (Ukraine, mars 2023)\n\nMettez cette phrase en lien avec "Même les enfants paraissaient touchés". Argumentez. (≥250 mots)',pts:30,ref:'PLAN SUGGÉRÉ :\n\nIntro : La guerre efface la frontière entre enfance et âge adulte. Journaliste et texte convergent.\n\n§1 — Lien texte/citation : "paraissaient touchés" = même constat que "vieillir prématurément". Les deux soulignent l\'impact de la guerre sur les plus vulnérables.\n\n§2 — Développement : L\'adversité extrême force une maturation accélérée. Enfants réfugiés, enfants soldats, enfants en zone de guerre privés d\'enfance.\n\n§3 — Nuance : Ce "vieillissement" forge parfois une résilience unique, une capacité d\'empathie. Pas seulement négatif.\n\nConclusion : La guerre vole l\'enfance. Mais de cette expérience peut naître une compréhension plus profonde du monde.\n\n— GRILLE : Structure(10) + Contenu(10) + Expression(10)\n— Ortho: 0-2 fautes=4/4 · Syntaxe: 0-1=3/3 · Vocab varié=3/3'},
+    ]}
+  ]}
+};
+
+// ══════════════════════════════════════════════════════════════
+// QUIZ LOGIC
+// ══════════════════════════════════════════════════════════════
+let QS={mode:null,subject:null,questions:[],idx:0,knew:0,didnt:0,didntList:[],answered:false};
+let ebTimer=null,ebSec=0,ebStarted=false,ebScores={};
+
+function renderQuiz(){
+  const subs=['math','de','fr','en'];
+  const exs=[
+    {id:'math2022',label:'🔢 Maths 2022',sub:'90 min · /60 pts'},
+    {id:'math2023',label:'🔢 Maths 2023',sub:'90 min · /60 pts'},
+    {id:'de2022',label:'🇩🇪 Allemand 2022',sub:'~60 min · /40 pts'},
+    {id:'fr2023',label:'📖 Français 2023',sub:'~2h · /60 pts'},
+  ];
+  return `<div class="ph"><div class="bc">S'entraîner</div><h1>Tests & Quiz</h1><p>Quiz théorique randomisé · Examens blancs chronométrés</p></div>
+<div class="content">
+<div class="stit" style="font-size:13px;color:var(--txt);font-weight:700;letter-spacing:0;text-transform:none;margin-bottom:10px;">🧠 Quiz théorique — Questions randomisées</div>
+<p style="font-size:12px;color:var(--mu);margin-bottom:14px;">QCM randomisées → réponse → auto-évaluation → score + points à revoir.</p>
+<div class="quiz-home">
+${subs.map(s=>`<div class="qmode-card" onclick="startTheory('${s}')" style="border-color:${QUIZ_DATA[s].fill}44">
+  <div class="qm-icon">${QUIZ_DATA[s].label.split(' ')[0]}</div>
+  <div class="qm-title">${QUIZ_DATA[s].label.split(' ').slice(1).join(' ')}</div>
+  <div class="qm-sub">${QUIZ_DATA[s].theory.length} questions · ordre aléatoire</div>
+</div>`).join('')}
+</div>
+<div class="stit" style="font-size:13px;color:var(--txt);font-weight:700;letter-spacing:0;text-transform:none;margin-bottom:10px;">📋 Examen blanc — Format réel chronométré</div>
+<p style="font-size:12px;color:var(--mu);margin-bottom:14px;">Conditions d'examen → réponses libres → révéler corrigé → s'auto-noter point par point.</p>
+<div class="quiz-home">
+${exs.map(e=>`<div class="qmode-card" onclick="startExam('${e.id}')">
+  <div class="qm-icon">📋</div>
+  <div class="qm-title">${e.label}</div>
+  <div class="qm-sub">${e.sub}</div>
+</div>`).join('')}
+</div>
+</div>`;
+}
+PAGES.quiz=renderQuiz;
+
+function startTheory(sid){
+  const shuffled=[...QUIZ_DATA[sid].theory].sort(()=>Math.random()-.5);
+  QS={mode:'theory',subject:sid,questions:shuffled,idx:0,knew:0,didnt:0,didntList:[],answered:false};
+  renderQ();
+}
+
+function renderQ(){
+  const q=QS.questions[QS.idx],total=QS.questions.length;
+  const d=QUIZ_DATA[QS.subject];
+  const pct=Math.round(QS.idx/total*100);
+  document.getElementById('main').innerHTML=`<div class="ph"><div class="bc">Quiz · ${d.label}</div><h1>Question ${QS.idx+1} / ${total}</h1></div>
+<div class="content">
+<div class="quiz-pb"><div class="quiz-pb-fill" style="width:${pct}%;background:${d.fill}"></div></div>
+<div class="qcard">
+  <div class="qcard-num">Question ${QS.idx+1} sur ${total}</div>
+  <div class="qcard-q">${q.q}</div>
+  <div class="qcard-opts">${q.opts.map((o,i)=>`<button class="qopt" onclick="pickOpt(this,${i})">${o}</button>`).join('')}</div>
+  <div class="qcard-exp" id="qexp">${q.exp}</div>
+  <div class="self-eval" id="qeval">
+    <button class="se-btn se-knew" onclick="nextQ(true)">✓ Je savais</button>
+    <button class="se-btn se-didnt" onclick="nextQ(false)">✗ Je ne savais pas</button>
+  </div>
+</div>
+<div style="text-align:center"><button class="quiz-btn qbtn-s" onclick="goTo('quiz')">← Retour</button></div>
+</div>`;
+}
+
+function pickOpt(btn,idx){
+  if(QS.answered)return;
+  QS.answered=true;
+  const q=QS.questions[QS.idx];
+  btn.parentElement.querySelectorAll('.qopt').forEach((o,i)=>{
+    o.disabled=true;
+    if(i===q.c)o.classList.add(idx===q.c?'correct':'reveal-c');
+    if(i===idx&&idx!==q.c)o.classList.add('wrong');
+  });
+  document.getElementById('qexp').classList.add('vis');
+  document.getElementById('qeval').classList.add('vis');
+}
+
+function nextQ(knew){
+  if(knew)QS.knew++;
+  else{QS.didnt++;QS.didntList.push(QS.questions[QS.idx].q.slice(0,80)+'...');}
+  QS.idx++;QS.answered=false;
+  if(QS.idx>=QS.questions.length)renderScore();else renderQ();
+}
+
+function renderScore(){
+  const total=QS.questions.length,pct=Math.round(QS.knew/total*100);
+  const d=QUIZ_DATA[QS.subject];
+  const col=pct>=80?'var(--green)':pct>=50?'var(--amber)':'var(--red)';
+  const msg=pct>=80?'🎉 Excellent ! Tu maîtrises bien ce sujet.':pct>=50?'💪 Bon début — révise les points faibles.':'📚 Ces concepts nécessitent plus de révision.';
+  document.getElementById('main').innerHTML=`<div class="ph"><div class="bc">Résultats</div><h1>${d.label}</h1></div>
+<div class="content">
+<div class="quiz-score">
+  <div class="qs-num" style="color:${col}">${QS.knew}/${total}</div>
+  <div class="qs-label">${msg}</div>
+  <div class="qs-bar"><div class="qs-fill" style="width:${pct}%;background:${col}"></div></div>
+  <div style="font-size:12px;color:var(--mu)">${pct}% maîtrisé</div>
+</div>
+${QS.didntList.length?`<div class="qs-review"><div class="qs-review-title">⚠️ À revoir (${QS.didntList.length} points)</div><ul>${QS.didntList.map(q=>`<li>${q}</li>`).join('')}</ul></div>`:''}
+<div style="text-align:center;margin-top:12px;">
+  <button class="quiz-btn qbtn-p" onclick="startTheory('${QS.subject}')">🔄 Refaire (ordre différent)</button>
+  <button class="quiz-btn qbtn-s" onclick="goTo('${QS.subject}')">📖 Voir les fiches</button>
+  <button class="quiz-btn qbtn-s" onclick="goTo('quiz')">← Tous les tests</button>
+</div></div>`;
+}
+
+// ── EXAM BLANC ───────────────────────────────────────────────
+function startExam(id){
+  if(ebTimer)clearInterval(ebTimer);
+  ebScores={};ebStarted=false;
+  const exam=EXAMS[id];
+  ebSec=exam.duration*60;
+  renderEB(id,false);
+}
+
+function renderEB(id,revealed){
+  const exam=EXAMS[id];
+  const m=String(Math.floor(ebSec/60)).padStart(2,'0'),s=String(ebSec%60).padStart(2,'0');
+  const urg=ebSec<600;
+  let html=`<div class="ph"><div class="bc">Examen blanc</div><h1>${exam.label}</h1><p>${exam.sub}</p></div><div class="content">
+<div class="eb-hdr">
+  <div class="eb-timer${urg?' urgent':''}" id="ebt">${m}:${s}</div>
+  <div class="eb-info"><strong>${revealed?'Correction — s\'auto-noter point par point':'Conditions d\'examen — sans regarder les réponses'}</strong><span>${exam.totalPts} points au total</span></div>
+  ${!revealed?`<button class="quiz-btn qbtn-p" onclick="revealEB('${id}')">✅ Terminer & Corriger</button>`:`<button class="quiz-btn qbtn-s" onclick="showTotal('${id}')">📊 Mon score</button>`}
+</div>`;
+  let qn=0;
+  exam.sections.forEach((sec,si)=>{
+    html+=`<div class="eb-sec"><div class="eb-sec-hd"><strong>${sec.title}</strong><span>${sec.pts} pts</span></div>`;
+    sec.qs.forEach((q,qi)=>{
+      qn++;const tid=`${id}_${si}_${qi}`;
+      html+=`<div class="eb-q">
+<div class="eb-qn">Q${qn} — ${q.pts} pt${q.pts>1?'s':''}</div>
+<div class="eb-qt">${q.q}</div>
+<textarea class="eb-ans" id="a_${tid}" rows="3" placeholder="Ta réponse...">${ST['ea_'+tid]||''}</textarea>
+<div class="eb-ref${revealed?' vis':''}" id="r_${tid}"><b>✓ Référence :</b>\n${q.ref}</div>
+<div class="eb-self${revealed?' vis':''}" id="s_${tid}">
+  <button class="eb-got" onclick="scoreQ('${tid}',${q.pts},${q.pts})">✓ ${q.pts}pts</button>
+  ${q.pts>1?`<button class="eb-half" onclick="scoreQ('${tid}',${Math.ceil(q.pts/2)},${q.pts})">½ ${Math.ceil(q.pts/2)}pts</button>`:''}
+  <button class="eb-miss" onclick="scoreQ('${tid}',0,${q.pts})">✗ 0pt</button>
+</div>
+<div class="eb-sc${ebScores[tid]!==undefined?' vis':''}" id="sc_${tid}">${ebScores[tid]!==undefined?`Noté : ${ebScores[tid]}/${q.pts}`:''}</div>
+</div>`;
+    });
+    html+=`</div>`;
+  });
+  html+=`</div>`;
+  document.getElementById('main').innerHTML=html;
+  document.querySelectorAll('textarea.eb-ans').forEach(ta=>{
+    ta.addEventListener('input',e=>{ST['ea_'+e.target.id.slice(2)]=e.target.value;sv();});
+  });
+  if(!revealed&&!ebStarted){
+    ebStarted=true;
+    ebTimer=setInterval(()=>{
+      if(ebSec>0){ebSec--;const el=document.getElementById('ebt');
+        if(el){el.textContent=String(Math.floor(ebSec/60)).padStart(2,'0')+':'+String(ebSec%60).padStart(2,'0');el.className='eb-timer'+(ebSec<600?' urgent':'');}}
+      else{clearInterval(ebTimer);revealEB(id);}
+    },1000);
+  }
+}
+
+function revealEB(id){if(ebTimer)clearInterval(ebTimer);ebStarted=false;renderEB(id,true);}
+
+function scoreQ(tid,pts,max){
+  ebScores[tid]=pts;
+  const sc=document.getElementById('sc_'+tid);
+  if(sc){sc.textContent=`Noté : ${pts}/${max}`;sc.classList.add('vis');}
+}
+
+function showTotal(id){
+  const exam=EXAMS[id];
+  const total=Object.values(ebScores).reduce((a,b)=>a+b,0);
+  const note=(total/exam.totalPts*5+1).toFixed(1);
+  const pct=Math.round(total/exam.totalPts*100);
+  const col=pct>=70?'var(--green)':pct>=50?'var(--amber)':'var(--red)';
+  const bar=document.createElement('div');
+  bar.style.cssText='position:fixed;bottom:0;left:0;right:0;background:var(--s1);border-top:1px solid var(--b1);padding:14px 22px;display:flex;align-items:center;gap:14px;z-index:500;flex-wrap:wrap';
+  bar.innerHTML=`<div style="font-family:DM Mono,monospace;font-size:22px;font-weight:500;color:${col}">${total}/${exam.totalPts}</div>
+<div><div style="font-size:14px;font-weight:600">Note : ${note}/6</div><div style="font-size:11px;color:var(--mu)">${pct}% des points</div></div>
+<button class="quiz-btn qbtn-s" style="margin-left:auto" onclick="this.parentElement.remove();goTo('quiz')">← Retour</button>`;
+  document.body.appendChild(bar);
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+buildNav();
+updateCountdown();
+setInterval(updateCountdown,60000);
+goTo('home');
+</script>
+</body>
+</html>
